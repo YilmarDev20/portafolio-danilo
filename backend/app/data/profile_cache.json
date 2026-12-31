@@ -1,8 +1,8 @@
 {
   "id": 1,
-  "full_name": "Danilo Mendoza",
+  "full_name": "DANILO YILMAR MENDOZA CHOQUE",
   "headline": "Ingeniero de Sistemas en formación & Especialista TI",
-  "bio": "Especializado en infraestructura de redes (MikroTik, cableado estructurado), soporte técnico empresarial y desarrollo de software escalable. Residiendo en Pisco, Perú.",
+  "bio": "Técnico en Soporte de TI con más de 4 años de experiencia solida en mantenimiento de equipos, redes y atención al usuario. Actualmente Estudiante de Ingeniería de Sistema e Informática, con alta capacidad para resolver incidentes tecinas u optimizar recursos tecnológicos. Me caracteriza la responsabilidad, adaptabilidad y rapidez para aprender nuevas herramientas.",
   "avatar_url": "http://127.0.0.1:8000/static/images/avatars/Foto_danilo_9d23c808.jpg",
   "cv_url": null,
   "whatsapp_number": "51900000000",
@@ -16,5 +16,6 @@
   "hero_cta_text": "Contactarme",
   "contact_title": "¿Conversamos?",
   "contact_subtitle": "Escríbeme directo por WhatsApp para oportunidades laborales, soporte técnico o proyectos TI.",
-  "cv_updated_at": "Actualizado Marzo 2026"
+  "cv_updated_at": "Actualizado Marzo 2026",
+  "updated_at": "2026-12-31T04:45:13.704914+00:00"
 }

@@ -113,7 +113,7 @@ DEFAULT_SKILLS = [
 ]
 
 DEFAULT_CV_DIGITAL = {
-    "summary": "Especializado en infraestructura de redes (MikroTik, cableado estructurado), soporte técnico empresarial y desarrollo de software escalable. Residiendo en Pisco, Perú.",
+    "summary": "",
     "core_competencies": [
         "MikroTik RouterOS & WinBox",
         "FastAPI & Python",

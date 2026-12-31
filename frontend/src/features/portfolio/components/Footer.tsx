@@ -12,8 +12,8 @@ const Footer = ({ profile, onNavigateAdmin }: FooterProps) => {
   const fullName = profile?.full_name || "Danilo Mendoza";
   const headline = profile?.headline || "Ingeniero de Sistemas en formación";
   const location = profile?.location || "Pisco, Perú";
-  const githubUrl = profile?.github_url || "https://github.com";
-  const linkedinUrl = profile?.linkedin_url || "https://linkedin.com";
+  const githubUrl = profile?.github_url?.trim() || "";
+  const linkedinUrl = profile?.linkedin_url?.trim() || "";
   const email = profile?.email || "contacto@danilomendoza.dev";
 
   return (

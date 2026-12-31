@@ -18,8 +18,8 @@ const Hero = ({ profile, onOpenCV }: HeroProps) => {
   const isAvailable = profile?.is_available ?? true;
   const avatarUrl = profile?.avatar_url;
   const cvUrl = profile?.cv_url;
-  const linkedinUrl = profile?.linkedin_url || "https://linkedin.com";
-  const githubUrl = profile?.github_url || "https://github.com";
+  const linkedinUrl = profile?.linkedin_url?.trim() || "";
+  const githubUrl = profile?.github_url?.trim() || "";
   const whatsappNumber = (profile?.whatsapp_number || "51900000000").replace(/\D/g, "");
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     `Hola ${fullName}, vi tu portafolio y me gustaría contactarte.`

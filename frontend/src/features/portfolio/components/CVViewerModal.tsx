@@ -26,7 +26,9 @@ import { cvService } from "../services/cvService";
 import { portfolioService } from "../services/portfolioService";
 import { profileService } from "../../profile/services/profileService";
 import { experienceService } from "../services/experienceService";
+import { skillsService } from "../services/skillsService";
 import { buildAtsCvPdf } from "../utils/atsPdfGenerator";
+import { getCVTheme } from "../utils/cvThemes";
 import { resolveAssetUrl } from "../../../api/apiClient";
 
 interface CVViewerModalProps {
@@ -43,6 +45,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [experiences, setExperiences] = useState<ExperienceItem[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [skillCategories, setSkillCategories] = useState<Array<{ title: string; skills: string[] }>>([]);
   const [digitalData, setDigitalData] = useState<CVDigital | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const cvPaperRef = useRef<HTMLDivElement>(null);
@@ -58,11 +61,13 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
       experienceService.getExperiences().catch(() => []),
       portfolioService.getCertificates().catch(() => []),
       cvService.getDigitalCV().catch(() => null),
-    ]).then(([freshProfile, freshExperiences, freshCerts, freshDigital]) => {
+      skillsService.getSkills().catch(() => []),
+    ]).then(([freshProfile, freshExperiences, freshCerts, freshDigital, freshSkills]) => {
       if (freshProfile) setProfile(freshProfile);
       if (Array.isArray(freshExperiences)) setExperiences(freshExperiences);
       if (Array.isArray(freshCerts)) setCertificates(freshCerts);
       if (freshDigital) setDigitalData(freshDigital);
+      if (Array.isArray(freshSkills)) setSkillCategories(freshSkills);
     });
   }, [isOpen]);
 
@@ -76,9 +81,9 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
   const headline =
     profile.headline || "Ingeniero de Sistemas en formación & Especialista TI";
   const summary =
-    digitalData?.summary ||
-    profile.bio ||
-    "Especializado en infraestructura de redes (MikroTik, cableado estructurado), soporte técnico empresarial y desarrollo de software escalable.";
+    (digitalData?.summary && digitalData.summary.trim() !== ""
+      ? digitalData.summary
+      : profile.bio) || "";
   const location = profile.location || "Pisco, Perú";
   const email = profile.email || "contacto@danilomendoza.dev";
   const phone = profile.whatsapp_number
@@ -101,15 +106,13 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
     },
   ];
 
-  // Competencias dinámicas
-  const competenciesList = digitalData?.core_competencies || [
-    "MikroTik RouterOS & WinBox",
-    "FastAPI & Python",
-    "React 19 & TypeScript",
-    "PostgreSQL & Supabase",
-    "Cableado Estructurado Cat6",
-    "Soporte TI & Servidores",
-  ];
+  // Competencias dinámicas: usa las del CV o, si está vacío, las de Stack Técnico & Habilidades
+  const competenciesList =
+    digitalData?.core_competencies && digitalData.core_competencies.length > 0
+      ? digitalData.core_competencies
+      : skillCategories.flatMap((cat) => cat.skills || []);
+
+  const theme = getCVTheme(digitalData?.cv_theme);
 
   const handleDownloadPdf = async () => {
     try {
@@ -122,6 +125,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
         certificates,
         languagesList,
         competenciesList,
+        cvTheme: digitalData?.cv_theme,
       });
 
       const fileName = `${fullName.replace(/\s+/g, "_")}_CV_ATS.pdf`;
@@ -211,60 +215,87 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
           </div>
         </div>
 
-        {/* Hoja del CV (Área exportable: 1 columna lineal, fondo blanco puro, cero SVGs) */}
+        {/* Hoja del CV (Área exportable: 1 columna lineal, fondo blanco con malla tech sutil) */}
         <div
           id="cv-paper"
           ref={cvPaperRef}
-          className="overflow-y-auto bg-[#FFFFFF] text-[#0F172A] border-t-4 border-[#1E3A8A] p-6 sm:p-10 md:p-12 space-y-6"
+          className="overflow-y-auto bg-[#FFFFFF] text-[#0F172A] p-6 sm:p-10 md:p-12 space-y-7"
+          style={{
+            borderTop: `4px solid ${theme.primaryHex}`,
+            backgroundImage: `radial-gradient(${theme.softBorderHex} 0.8px, transparent 0.8px)`,
+            backgroundSize: "18px 18px",
+          }}
         >
           {/* 1. Cabecera del Candidato (1 sola columna lineal con separadores explícitos) */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] border-b-2 border-b-[#1E3A8A] rounded-xl p-5 sm:p-6 space-y-2.5 cv-header">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E3A8A] cv-name">
+          <div
+            className="bg-[#F8FAFC]/95 border border-[#E2E8F0] rounded-xl p-5 sm:p-6 space-y-3 cv-header"
+            style={{ borderBottom: `2px solid ${theme.primaryHex}` }}
+          >
+            <h1
+              className="text-2xl sm:text-3xl font-extrabold tracking-tight cv-name"
+              style={{ color: theme.primaryHex }}
+            >
               {fullName}
             </h1>
-            <p className="text-sm sm:text-base font-bold text-[#0284C7] cv-headline">
+            <p
+              className="text-sm sm:text-base font-bold cv-headline"
+              style={{ color: theme.accentHex }}
+            >
               {headline}
             </p>
 
-            <p className="text-xs sm:text-sm text-[#1E3A8A] bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg px-3.5 py-2 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1 cv-contact-strip">
+            <p
+              className="text-xs sm:text-sm rounded-lg px-3.5 py-2 leading-relaxed flex flex-wrap items-center gap-x-2 gap-y-1 cv-contact-strip"
+              style={{
+                backgroundColor: theme.softBgHex,
+                border: `1px solid ${theme.softBorderHex}`,
+                color: theme.primaryHex,
+              }}
+            >
               <span className="inline-flex items-center gap-1">
-                <MapPin size={13} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+                <MapPin size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 {location}
               </span>
-              <span className="text-[#0284C7] font-bold">|</span>
+              <span style={{ color: theme.accentHex }} className="font-bold">|</span>
               <span className="inline-flex items-center gap-1">
-                <Phone size={13} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+                <Phone size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 {phone}
               </span>
-              <span className="text-[#0284C7] font-bold">|</span>
-              <a href={`mailto:${email}`} className="inline-flex items-center gap-1 font-medium underline decoration-[#93C5FD]">
-                <Mail size={13} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+              <span style={{ color: theme.accentHex }} className="font-bold">|</span>
+              <a
+                href={`mailto:${email}`}
+                className="inline-flex items-center gap-1 font-medium underline"
+                style={{ textDecorationColor: theme.highlightBorderHex }}
+              >
+                <Mail size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 {email}
               </a>
-              {profile.linkedin_url && (
+              {profile.linkedin_url && profile.linkedin_url.trim() !== "" && (
                 <>
-                  <span className="text-[#0284C7] font-bold">|</span>
+                  <span style={{ color: theme.accentHex }} className="font-bold">|</span>
                   <a
                     href={profile.linkedin_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium underline decoration-[#93C5FD]"
+                    className="inline-flex items-center gap-1 font-medium underline"
+                    style={{ textDecorationColor: theme.highlightBorderHex }}
                   >
-                    <Linkedin size={13} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+                    <Linkedin size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                     LinkedIn: {profile.linkedin_url}
                   </a>
                 </>
               )}
-              {profile.github_url && (
+              {profile.github_url && profile.github_url.trim() !== "" && (
                 <>
-                  <span className="text-[#0284C7] font-bold">|</span>
+                  <span style={{ color: theme.accentHex }} className="font-bold">|</span>
                   <a
                     href={profile.github_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium underline decoration-[#93C5FD]"
+                    className="inline-flex items-center gap-1 font-medium underline"
+                    style={{ textDecorationColor: theme.highlightBorderHex }}
                   >
-                    <Github size={13} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+                    <Github size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                     GitHub: {profile.github_url}
                   </a>
                 </>
@@ -272,14 +303,22 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
             </p>
 
             {profile.portfolio_url && profile.portfolio_url.trim() !== "" && (
-              <p className="text-xs sm:text-sm bg-[#DBEAFE]/70 border border-[#93C5FD] text-[#1E3A8A] rounded-lg px-3.5 py-2 font-semibold flex flex-wrap items-center gap-1.5 cv-portfolio-highlight">
-                <Globe size={14} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+              <p
+                className="text-xs sm:text-sm rounded-lg px-3.5 py-2 font-semibold flex flex-wrap items-center gap-1.5 cv-portfolio-highlight"
+                style={{
+                  backgroundColor: theme.highlightBgHex,
+                  border: `1px solid ${theme.highlightBorderHex}`,
+                  color: theme.primaryHex,
+                }}
+              >
+                <Globe size={14} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 <span>Portafolio Web:</span>
                 <a
                   href={profile.portfolio_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline decoration-[#0284C7] font-bold text-[#1E3A8A] break-all"
+                  className="underline font-bold break-all"
+                  style={{ color: theme.primaryHex, textDecorationColor: theme.accentHex }}
                 >
                   {profile.portfolio_url}
                 </a>
@@ -295,24 +334,32 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
 
           {/* 2. Experiencia & Trayectoria Profesional */}
           <section className="space-y-4 cv-section">
-            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1E3A8A] border-l-4 border-[#0284C7] pl-2.5 border-b border-slate-300 pb-1 mb-3 flex items-center gap-2 cv-section-title">
-              <Briefcase size={15} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+            <h2
+              className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+              style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
+            >
+              <Briefcase size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
               <span>EXPERIENCIA</span>
             </h2>
 
-            <div className="space-y-4">
+            <div className="space-y-5">
               {experiences.map((item) => (
                 <article
                   key={item.id}
-                  className="border-l-2 border-[#BAE6FD] pl-4 space-y-1 cv-item cv-exp-item"
+                  className="pl-4 space-y-1.5 cv-item cv-exp-item"
+                  style={{ borderLeft: `2px solid ${theme.guideHex}` }}
                 >
                   <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
                     {item.role}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#334155]">
-                    <span className="font-semibold text-[#1E3A8A]">{item.organization}</span>
+                    <span className="font-semibold" style={{ color: theme.primaryHex }}>
+                      {item.organization}
+                    </span>
                     {" | "}
-                    <span className="font-medium text-[#0284C7]">{item.period}</span>
+                    <span className="font-medium" style={{ color: theme.accentHex }}>
+                      {item.period}
+                    </span>
                     {item.location ? (
                       <>
                         {" | "}
@@ -322,7 +369,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
                   </p>
 
                   {item.achievements && item.achievements.length > 0 && (
-                    <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[#0F172A] pt-1">
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-[#0F172A] pt-1">
                       {item.achievements.map((ach, idx) => (
                         <li key={idx} className="leading-relaxed">
                           {ach}
@@ -337,24 +384,32 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
 
           {/* 3. Educación & Formación Superior */}
           <section className="space-y-3 cv-section">
-            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1E3A8A] border-l-4 border-[#0284C7] pl-2.5 border-b border-slate-300 pb-1 mb-3 flex items-center gap-2 cv-section-title">
-              <GraduationCap size={15} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+            <h2
+              className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+              style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
+            >
+              <GraduationCap size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
               <span>EDUCACIÓN</span>
             </h2>
 
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {educationList.map((edu, idx) => (
                 <article
                   key={idx}
-                  className="border-l-2 border-[#BAE6FD] pl-4 space-y-0.5 cv-item cv-exp-item"
+                  className="pl-4 space-y-0.5 cv-item cv-exp-item"
+                  style={{ borderLeft: `2px solid ${theme.guideHex}` }}
                 >
                   <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
                     {edu.degree}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#334155]">
-                    <span className="font-semibold text-[#1E3A8A]">{edu.institution}</span>
+                    <span className="font-semibold" style={{ color: theme.primaryHex }}>
+                      {edu.institution}
+                    </span>
                     {" | "}
-                    <span className="font-medium text-[#0284C7]">{edu.period}</span>
+                    <span className="font-medium" style={{ color: theme.accentHex }}>
+                      {edu.period}
+                    </span>
                     {edu.location ? (
                       <>
                         {" | "}
@@ -370,26 +425,32 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
           {/* 3B. Certificaciones (Dinámico desde Admin) */}
           {certificates.length > 0 && (
             <section className="space-y-3 cv-section">
-              <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1E3A8A] border-l-4 border-[#0284C7] pl-2.5 border-b border-slate-300 pb-1 mb-3 flex items-center gap-2 cv-section-title">
-                <Award size={15} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+              <h2
+                className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+                style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
+              >
+                <Award size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 <span>CERTIFICACIONES</span>
               </h2>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {certificates.map((cert) => (
                   <article
                     key={cert.id}
-                    className="border-l-2 border-[#BAE6FD] pl-4 space-y-0.5 cv-item cv-exp-item"
+                    className="pl-4 space-y-0.5 cv-item cv-exp-item"
+                    style={{ borderLeft: `2px solid ${theme.guideHex}` }}
                   >
                     <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
                       {cert.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#334155]">
-                      <span className="font-semibold text-[#1E3A8A]">{cert.issuer}</span>
+                      <span className="font-semibold" style={{ color: theme.primaryHex }}>
+                        {cert.issuer}
+                      </span>
                       {cert.issue_date && (
                         <>
                           {" | "}
-                          <span className="font-medium text-[#0284C7]">
+                          <span className="font-medium" style={{ color: theme.accentHex }}>
                             {cert.issue_date.slice(0, 10)}
                           </span>
                         </>
@@ -408,20 +469,30 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
           )}
 
           {/* 4. Competencias Técnicas */}
-          <section className="space-y-2 cv-section">
-            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1E3A8A] border-l-4 border-[#0284C7] pl-2.5 border-b border-slate-300 pb-1 mb-3 flex items-center gap-2 cv-section-title">
-              <Layers size={15} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+          <section className="space-y-2.5 cv-section">
+            <h2
+              className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+              style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
+            >
+              <Layers size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
               <span>COMPETENCIAS TÉCNICAS</span>
             </h2>
 
-            <p className="text-xs sm:text-sm text-[#0F172A] leading-loose flex flex-wrap items-center gap-y-1.5">
+            <p className="text-xs sm:text-sm text-[#0F172A] leading-loose flex flex-wrap items-center gap-y-2">
               {competenciesList.map((comp, idx) => (
                 <React.Fragment key={comp}>
-                  <span className="inline-block bg-[#EFF6FF] text-[#1E3A8A] border border-[#BFDBFE] px-2.5 py-0.5 rounded-md font-medium cv-skill-pill">
+                  <span
+                    className="inline-block px-2.5 py-0.5 rounded-md font-medium cv-skill-pill"
+                    style={{
+                      backgroundColor: theme.softBgHex,
+                      color: theme.primaryHex,
+                      border: `1px solid ${theme.softBorderHex}`,
+                    }}
+                  >
                     {comp}
                   </span>
                   {idx < competenciesList.length - 1 && (
-                    <span className="text-[#0284C7] px-1.5 font-bold">•</span>
+                    <span style={{ color: theme.accentHex }} className="px-1.5 font-bold">•</span>
                   )}
                 </React.Fragment>
               ))}
@@ -429,19 +500,24 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
           </section>
 
           {/* 5. Idiomas */}
-          <section className="space-y-2 cv-section">
-            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#1E3A8A] border-l-4 border-[#0284C7] pl-2.5 border-b border-slate-300 pb-1 mb-3 flex items-center gap-2 cv-section-title">
-              <Languages size={15} className="text-[#0284C7] shrink-0" aria-hidden="true" />
+          <section className="space-y-2.5 cv-section">
+            <h2
+              className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+              style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
+            >
+              <Languages size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
               <span>IDIOMAS</span>
             </h2>
 
             <p className="text-xs sm:text-sm text-[#0F172A] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3.5 py-2.5 leading-relaxed cv-lang-strip">
               {languagesList.map((lang, idx) => (
                 <React.Fragment key={`${lang.language}-${idx}`}>
-                  <span className="font-bold text-[#1E3A8A]">{lang.language}:</span>{" "}
+                  <span className="font-bold" style={{ color: theme.primaryHex }}>
+                    {lang.language}:
+                  </span>{" "}
                   <span className="text-[#334155]">{lang.level}</span>
                   {idx < languagesList.length - 1 && (
-                    <span className="text-[#0284C7] font-bold">{" | "}</span>
+                    <span style={{ color: theme.accentHex }} className="font-bold">{" | "}</span>
                   )}
                 </React.Fragment>
               ))}

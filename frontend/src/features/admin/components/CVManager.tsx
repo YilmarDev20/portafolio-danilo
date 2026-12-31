@@ -18,7 +18,8 @@ import {
 import { toast } from "sonner";
 import { cvService } from "../../portfolio/services/cvService";
 import type { Profile, ProfileUpdatePayload } from "../../profile/types/profile.types";
-import type { CVDigital, CVLanguage, CVEducation } from "../../portfolio/types/cv.types";
+import type { CVDigital, CVLanguage, CVEducation, CVThemeKey } from "../../portfolio/types/cv.types";
+import { CV_THEMES } from "../../portfolio/utils/cvThemes";
 
 interface CVManagerProps {
   profile: Profile;
@@ -67,6 +68,7 @@ export const CVManager: React.FC<CVManagerProps> = ({
       "Soporte TI & Servidores",
     ],
     use_portfolio_experiences: true,
+    cv_theme: "navy",
   });
 
   // Inputs para agregar nuevos elementos
@@ -87,7 +89,7 @@ export const CVManager: React.FC<CVManagerProps> = ({
       .then((data) => {
         if (data) {
           setDigitalData({
-            summary: data.summary || profile.bio || "",
+            summary: data.summary ?? "",
             languages: data.languages && data.languages.length > 0 ? data.languages : [
               { language: "Español", level: "Nativo" },
               { language: "Inglés", level: "Técnico B1 (Lectura técnica & desarrollo)" },
@@ -102,6 +104,7 @@ export const CVManager: React.FC<CVManagerProps> = ({
             ],
             core_competencies: data.core_competencies || [],
             use_portfolio_experiences: data.use_portfolio_experiences ?? true,
+            cv_theme: (data.cv_theme as CVThemeKey) || "navy",
           });
         }
       })
@@ -305,6 +308,48 @@ export const CVManager: React.FC<CVManagerProps> = ({
               placeholder="Describe tu especialidad, tecnologías principales y enfoque..."
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:border-sky-500 outline-none leading-relaxed"
             />
+          </div>
+
+          {/* Card: Paleta de Colores del CV ATS */}
+          <div className="p-6 rounded-3xl bg-slate-900/40 border border-slate-800 space-y-4">
+            <div>
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                Paleta de Colores del CV (Vista Previa, Impresión y PDF ATS)
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Elige el estilo visual de tu currículum manteniendo el formato ATS de 1 columna.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {Object.values(CV_THEMES).map((t) => {
+                const active = (digitalData.cv_theme || "navy") === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setDigitalData({ ...digitalData, cv_theme: t.key })}
+                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      active
+                        ? "bg-slate-900 border-sky-500 shadow-sm"
+                        : "bg-slate-950 border-slate-800 hover:border-slate-700"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
+                        style={{ backgroundColor: t.primaryHex }}
+                      />
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/20 shrink-0"
+                        style={{ backgroundColor: t.accentHex }}
+                      />
+                    </div>
+                    <p className="text-xs font-bold text-white">{t.label}</p>
+                    <p className="text-[10px] text-slate-400 line-clamp-1">{t.description}</p>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Card: Idiomas / Lenguajes (NUEVO REQUERIMIENTO) */}

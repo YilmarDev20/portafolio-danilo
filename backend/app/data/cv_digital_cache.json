@@ -1,5 +1,5 @@
 {
-  "summary": "Resumen dinamico de prueba",
+  "summary": "",
   "education": [
     {
       "degree": "Ingeniería de Sistemas e Informática",
@@ -18,5 +18,14 @@
       "level": "Intermedio B2"
     }
   ],
-  "use_portfolio_experiences": true
+  "core_competencies": [
+    "MikroTik RouterOS & WinBox",
+    "FastAPI & Python",
+    "React 19 & TypeScript",
+    "PostgreSQL & Supabase",
+    "Cableado Estructurado Cat6",
+    "Soporte TI & Servidores"
+  ],
+  "use_portfolio_experiences": true,
+  "cv_theme": "indigo"
 }

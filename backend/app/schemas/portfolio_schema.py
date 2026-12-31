@@ -181,6 +181,7 @@ class CVDigitalSchema(BaseModel):
     certifications_highlight: Optional[List[str]] = None
     core_competencies: Optional[List[str]] = None
     use_portfolio_experiences: bool = True
+    cv_theme: Optional[str] = "navy"
 
 class VisitTrackSchema(BaseModel):
     section: str = "inicio"
