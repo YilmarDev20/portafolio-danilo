@@ -17,8 +17,11 @@ CREATE TABLE IF NOT EXISTS public.projects (
     video_url TEXT,
     project_url TEXT,
     github_url TEXT,
+    show_in_cv BOOLEAN DEFAULT false,
     created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS show_in_cv BOOLEAN DEFAULT false;
 
 -- 2. TABLA: services (Especialidades técnicas)
 CREATE TABLE IF NOT EXISTS public.services (
@@ -76,6 +79,7 @@ CREATE TABLE IF NOT EXISTS public.profile (
     contact_title TEXT DEFAULT '¿Hablamos?',
     contact_subtitle TEXT DEFAULT 'Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo.',
     cv_updated_at TEXT DEFAULT 'Actualizado 2026',
+    impact_metrics JSONB,
     updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -84,6 +88,7 @@ ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS contact_title TEXT DEFAULT '
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS contact_subtitle TEXT DEFAULT 'Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo.';
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS portfolio_url TEXT;
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS show_email_in_cv BOOLEAN DEFAULT true;
+ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS impact_metrics JSONB;
 
 -- 6. TABLA: experiences (Trayectoria laboral y académica dinámica)
 CREATE TABLE IF NOT EXISTS public.experiences (

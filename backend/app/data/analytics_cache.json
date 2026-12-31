@@ -1,5 +1,25 @@
 [
   {
+    "id": 12,
+    "section": "certificados",
+    "path": "/#skills",
+    "device": "Desktop",
+    "referrer": "http://localhost:5173/",
+    "visited_at_peru": "31/12/2026 12:47:21",
+    "date_peru": "2026-12-31",
+    "created_at": "2026-12-31T12:47:21.875304-05:00"
+  },
+  {
+    "id": 11,
+    "section": "whatsapp",
+    "path": "/",
+    "device": "Desktop",
+    "referrer": "http://localhost:5173/",
+    "visited_at_peru": "31/12/2026 12:25:42",
+    "date_peru": "2026-12-31",
+    "created_at": "2026-12-31T12:25:42.710924-05:00"
+  },
+  {
     "id": 10,
     "section": "contacto",
     "path": "/",

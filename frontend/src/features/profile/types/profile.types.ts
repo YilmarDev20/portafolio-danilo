@@ -1,3 +1,8 @@
+export interface ImpactMetric {
+  value: string;
+  label: string;
+}
+
 export interface Profile {
   id?: number;
   full_name: string;
@@ -18,6 +23,7 @@ export interface Profile {
   contact_title?: string;
   contact_subtitle?: string;
   cv_updated_at?: string;
+  impact_metrics?: ImpactMetric[];
 }
 
 export type ProfileUpdatePayload = Partial<Omit<Profile, "id">>;

@@ -34,6 +34,7 @@ const INITIAL_FORM: ProjectFormData = {
   video_url: "",
   project_url: "",
   github_url: "",
+  show_in_cv: false,
 };
 
 export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
@@ -62,6 +63,7 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
         video_url: editingProject.video_url || "",
         project_url: editingProject.project_url || "",
         github_url: editingProject.github_url || "",
+        show_in_cv: editingProject.show_in_cv ?? false,
       });
     } else {
       setFormData(INITIAL_FORM);
@@ -358,6 +360,27 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
               />
             </div>
+          </div>
+
+          {/* Opción para mostrar en el CV ATS */}
+          <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/70 border border-slate-800">
+            <div>
+              <p className="text-xs font-bold text-slate-200 flex items-center gap-2">
+                <FileText size={14} className="text-sky-400" /> Mostrar este proyecto en el CV ATS (Opcional)
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Si lo activas, aparecerá al final de tu CV con su nombre, categoría y tecnologías utilizadas.
+              </p>
+            </div>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+              <input
+                type="checkbox"
+                checked={Boolean(formData.show_in_cv)}
+                onChange={(e) => setFormData({ ...formData, show_in_cv: e.target.checked })}
+                className="sr-only peer"
+              />
+              <div className="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-500"></div>
+            </label>
           </div>
 
           {/* Footer del Modal */}

@@ -1,9 +1,29 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { MapPin, CheckCircle2, Network, Code2, GraduationCap } from "lucide-react";
 import { useExperiences } from "../hooks/useExperiences";
+import { cvService } from "../services/cvService";
+import type { CVEducation } from "../types/cv.types";
 
 export const ExperienceTimeline: React.FC = () => {
   const { experiences } = useExperiences();
+  const [educationList, setEducationList] = useState<CVEducation[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    cvService
+      .getDigitalCV()
+      .then((data) => {
+        if (active && Array.isArray(data?.education)) {
+          setEducationList(data.education);
+        }
+      })
+      .catch(() => {
+        // Silencioso si aún no hay datos académicos
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const getExperienceIcon = (type: "work" | "education" | "project") => {
     switch (type) {
@@ -100,6 +120,50 @@ export const ExperienceTimeline: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {/* Formación Académica sincronizada desde Centro de CV */}
+        {educationList.length > 0 && (
+          <div id="education" className="mt-16 pt-12 border-t border-slate-900 scroll-mt-24">
+            <div className="flex items-center gap-3 mb-8">
+              <div className="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
+                <GraduationCap size={20} />
+              </div>
+              <div>
+                <h3 className="text-xl sm:text-2xl font-bold text-white">
+                  Formación Académica & Estudios
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Estudios superiores, técnicos y especializaciones sincronizadas con el CV.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-5">
+              {educationList.map((edu, idx) => (
+                <div
+                  key={`${edu.degree}-${idx}`}
+                  className="bg-slate-900/40 border border-slate-800/80 hover:border-purple-500/40 p-6 rounded-3xl transition-all duration-300 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-mono font-bold text-purple-300 bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-lg">
+                      {edu.period}
+                    </span>
+                    {edu.location && (
+                      <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                        <MapPin size={12} className="text-slate-500" />
+                        {edu.location}
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="text-base sm:text-lg font-bold text-white">{edu.degree}</h4>
+                    <p className="text-sm font-medium text-slate-300">{edu.institution}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
       </div>
     </section>

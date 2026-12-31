@@ -18,6 +18,7 @@ export interface Project {
   video_url?: string;      // Añadido para demos de video
   project_url?: string;
   github_url?: string;     // Enlace al repositorio GitHub
+  show_in_cv?: boolean;    // Opcional: incluir en el CV ATS
   created_at: string;
 }
 

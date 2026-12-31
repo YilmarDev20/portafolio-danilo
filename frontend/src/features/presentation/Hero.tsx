@@ -144,28 +144,47 @@ const Hero = ({ profile, onOpenCV }: HeroProps) => {
         </div>
       </div>
 
-      {/* BARRA DE MÉTRICAS DE IMPACTO (Potenciador de CV) */}
-      <div className="w-full max-w-4xl mx-auto mt-16 pt-8 border-t border-slate-800/60 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-left">
-        <div className="bg-slate-900/30 border border-slate-800/80 p-4 rounded-2xl">
-          <p className="text-2xl sm:text-3xl font-black text-white font-mono text-sky-400">+15</p>
-          <p className="text-xs text-slate-400 mt-1 font-medium">Proyectos & Redes MikroTik</p>
-        </div>
+      {/* BARRA DE MÉTRICAS DE IMPACTO (100% Editable desde Presentación & Disponibilidad) */}
+      {(() => {
+        const defaultMetrics = [
+          { value: "+15", label: "Proyectos & Redes MikroTik" },
+          { value: "+50", label: "Equipos & Servidores Mantenidos" },
+          { value: "99.9%", label: "Disponibilidad & Uptime" },
+          { value: "100%", label: "Compromiso & Entrega a Tiempo" },
+        ];
+        const rawMetrics = Array.isArray(profile?.impact_metrics)
+          ? profile.impact_metrics
+          : defaultMetrics;
+        const metrics = rawMetrics.filter((m) => m.value?.trim() || m.label?.trim());
+        if (metrics.length === 0) return null;
 
-        <div className="bg-slate-900/30 border border-slate-800/80 p-4 rounded-2xl">
-          <p className="text-2xl sm:text-3xl font-black text-white font-mono text-emerald-400">+50</p>
-          <p className="text-xs text-slate-400 mt-1 font-medium">Equipos & Servidores Mantenidos</p>
-        </div>
+        const accentColors = [
+          "text-sky-400",
+          "text-emerald-400",
+          "text-indigo-400",
+          "text-purple-400",
+        ];
 
-        <div className="bg-slate-900/30 border border-slate-800/80 p-4 rounded-2xl">
-          <p className="text-2xl sm:text-3xl font-black text-white font-mono text-indigo-400">99.9%</p>
-          <p className="text-xs text-slate-400 mt-1 font-medium">Disponibilidad & Uptime</p>
-        </div>
-
-        <div className="bg-slate-900/30 border border-slate-800/80 p-4 rounded-2xl">
-          <p className="text-2xl sm:text-3xl font-black text-white font-mono text-purple-400">100%</p>
-          <p className="text-xs text-slate-400 mt-1 font-medium">Compromiso & Entrega a Tiempo</p>
-        </div>
-      </div>
+        return (
+          <div className="w-full max-w-4xl mx-auto mt-16 pt-8 border-t border-slate-800/60 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-left">
+            {metrics.map((metric, idx) => (
+              <div
+                key={idx}
+                className="bg-slate-900/30 border border-slate-800/80 p-4 rounded-2xl"
+              >
+                <p
+                  className={`text-2xl sm:text-3xl font-black font-mono ${
+                    accentColors[idx % accentColors.length]
+                  }`}
+                >
+                  {metric.value}
+                </p>
+                <p className="text-xs text-slate-400 mt-1 font-medium">{metric.label}</p>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
 
       {/* Indicador de Desplazamiento */}
       <a href="#skills" className="mt-12 text-slate-500 hover:text-sky-400 transition-colors animate-bounce">

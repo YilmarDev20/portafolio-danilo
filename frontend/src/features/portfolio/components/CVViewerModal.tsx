@@ -20,7 +20,7 @@ import {
 import { toast } from "sonner";
 import type { Profile } from "../../profile/types/profile.types";
 import type { CVDigital } from "../types/cv.types";
-import type { Certificate } from "../types/portafolio-type";
+import type { Certificate, Project } from "../types/portafolio-type";
 import type { ExperienceItem } from "../types/experience.types";
 import { cvService } from "../services/cvService";
 import { portfolioService } from "../services/portfolioService";
@@ -45,6 +45,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [experiences, setExperiences] = useState<ExperienceItem[]>([]);
   const [certificates, setCertificates] = useState<Certificate[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [skillCategories, setSkillCategories] = useState<Array<{ title: string; skills: string[] }>>([]);
   const [digitalData, setDigitalData] = useState<CVDigital | null>(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
@@ -62,12 +63,14 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
       portfolioService.getCertificates().catch(() => []),
       cvService.getDigitalCV().catch(() => null),
       skillsService.getSkills().catch(() => []),
-    ]).then(([freshProfile, freshExperiences, freshCerts, freshDigital, freshSkills]) => {
+      portfolioService.getProjects().catch(() => []),
+    ]).then(([freshProfile, freshExperiences, freshCerts, freshDigital, freshSkills, freshProjects]) => {
       if (freshProfile) setProfile(freshProfile);
       if (Array.isArray(freshExperiences)) setExperiences(freshExperiences);
       if (Array.isArray(freshCerts)) setCertificates(freshCerts);
       if (freshDigital) setDigitalData(freshDigital);
       if (Array.isArray(freshSkills)) setSkillCategories(freshSkills);
+      if (Array.isArray(freshProjects)) setProjects(freshProjects);
     });
   }, [isOpen]);
 
@@ -114,6 +117,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
 
   const theme = getCVTheme(digitalData?.cv_theme);
   const visibleCertificates = certificates.filter((c) => c.show_in_cv !== false);
+  const visibleProjects = projects.filter((p) => p.show_in_cv === true);
 
   const handleDownloadPdf = async () => {
     try {
@@ -124,6 +128,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
         experiences,
         educationList,
         certificates: visibleCertificates,
+        projects: visibleProjects,
         skillCategories,
         languagesList,
         competenciesList,
@@ -529,6 +534,48 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
               ))}
             </p>
           </section>
+
+          {/* 6. Proyectos Destacados (Opcional) */}
+          {visibleProjects.length > 0 && (
+            <section className="space-y-2.5 cv-section">
+              <h2
+                className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+                style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
+              >
+                <Layers size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
+                <span>PROYECTOS DESTACADOS</span>
+              </h2>
+
+              <div className="space-y-2.5">
+                {visibleProjects.map((proj) => (
+                  <div
+                    key={proj.id}
+                    className="pl-3 border-l-2 space-y-0.5 cv-exp-item"
+                    style={{ borderColor: theme.highlightBorderHex }}
+                  >
+                    <p className="text-xs sm:text-sm font-bold text-[#0F172A]">
+                      {proj.title}{" "}
+                      {proj.category && (
+                        <span className="font-semibold" style={{ color: theme.accentHex }}>
+                          | {proj.category}
+                        </span>
+                      )}
+                    </p>
+                    {proj.description && (
+                      <p className="text-xs text-[#334155] leading-relaxed text-justify">
+                        {proj.description}
+                      </p>
+                    )}
+                    {proj.tech_used && proj.tech_used.length > 0 && (
+                      <p className="text-[11px] font-semibold" style={{ color: theme.primaryHex }}>
+                        Tecnologías: {proj.tech_used.join(" • ")}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </div>

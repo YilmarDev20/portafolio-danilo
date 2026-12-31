@@ -4,7 +4,7 @@
     {
       "degree": "Ingeniería de Sistemas e Informática",
       "institution": "Universidad Tecnológica del Perú",
-      "period": "2023 - En curso",
+      "period": "2024 - En curso",
       "location": "Lima, Perú"
     },
     {
@@ -33,5 +33,5 @@
     "Soporte TI & Servidores"
   ],
   "use_portfolio_experiences": true,
-  "cv_theme": "navy"
+  "cv_theme": "emerald"
 }

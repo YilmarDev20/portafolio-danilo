@@ -12,6 +12,7 @@ import Skills from "./features/portfolio/components/Skills";
 import { ExperienceTimeline } from "./features/portfolio/components/ExperienceTimeline";
 import CertificatesList from "./features/portfolio/components/CertificatesList";
 import Footer from "./features/portfolio/components/Footer";
+import { SectionNavigator } from "./components/SectionNavigator";
 
 // Componentes de Vistas Especiales & Modales
 import { ProjectDetailPage } from "./features/portfolio/pages/ProjectDetailPage";
@@ -169,6 +170,9 @@ function App() {
           </main>
           
           <Footer profile={profile} onNavigateAdmin={handleNavigateAdmin} />
+
+          {/* Navegador guiado sección por sección para reclutadores */}
+          <SectionNavigator />
 
           {/* Botón Flotante de WhatsApp dinámico */}
           <a

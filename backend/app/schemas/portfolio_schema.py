@@ -30,6 +30,7 @@ class ProjectSchema(BaseModel):
     video_url: Optional[str] = None
     project_url: Optional[str] = None
     github_url: Optional[str] = None
+    show_in_cv: bool = False
     created_at: Optional[str] = None
 
     class Config:
@@ -45,6 +46,7 @@ class ProjectUpdateSchema(BaseModel):
     video_url: Optional[str] = None
     project_url: Optional[str] = None
     github_url: Optional[str] = None
+    show_in_cv: Optional[bool] = None
 
     class Config:
         from_attributes = True
@@ -114,6 +116,7 @@ class ProfileSchema(BaseModel):
     contact_title: Optional[str] = "¿Hablamos?"
     contact_subtitle: Optional[str] = "Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo."
     cv_updated_at: Optional[str] = "Actualizado 2026"
+    impact_metrics: Optional[List[dict]] = None
 
     class Config:
         from_attributes = True
@@ -137,6 +140,7 @@ class ProfileUpdateSchema(BaseModel):
     contact_title: Optional[str] = None
     contact_subtitle: Optional[str] = None
     cv_updated_at: Optional[str] = None
+    impact_metrics: Optional[List[dict]] = None
 
     class Config:
         from_attributes = True

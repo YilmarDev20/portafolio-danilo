@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Sparkles, CheckCircle2, Briefcase, Wrench, Code2, GraduationCap } from "lucide-react";
-import type { Profile, ProfileUpdatePayload } from "../../profile/types/profile.types";
+import { Sparkles, CheckCircle2, Briefcase, Wrench, Code2, GraduationCap, Plus, Trash2, BarChart3 } from "lucide-react";
+import type { ImpactMetric, Profile, ProfileUpdatePayload } from "../../profile/types/profile.types";
+
+const DEFAULT_IMPACT_METRICS: ImpactMetric[] = [
+  { value: "+15", label: "Proyectos & Redes MikroTik" },
+  { value: "+50", label: "Equipos & Servidores Mantenidos" },
+  { value: "99.9%", label: "Disponibilidad & Uptime" },
+  { value: "100%", label: "Compromiso & Entrega a Tiempo" },
+];
 
 interface AvailabilitySettingsProps {
   profile: Profile;
@@ -80,6 +87,9 @@ export const AvailabilitySettings: React.FC<AvailabilitySettingsProps> = ({
     contact_subtitle:
       profile.contact_subtitle ||
       "Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo.",
+    impact_metrics: Array.isArray(profile.impact_metrics)
+      ? profile.impact_metrics
+      : DEFAULT_IMPACT_METRICS,
   });
 
   useEffect(() => {
@@ -92,6 +102,9 @@ export const AvailabilitySettings: React.FC<AvailabilitySettingsProps> = ({
       contact_subtitle:
         profile.contact_subtitle ||
         "Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo.",
+      impact_metrics: Array.isArray(profile.impact_metrics)
+        ? profile.impact_metrics
+        : DEFAULT_IMPACT_METRICS,
     });
   }, [profile]);
 
@@ -243,6 +256,85 @@ export const AvailabilitySettings: React.FC<AvailabilitySettingsProps> = ({
             onChange={(e) => setFormData({ ...formData, contact_subtitle: e.target.value })}
             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:border-sky-500 outline-none resize-none"
           />
+        </div>
+
+        {/* Indicadores / Métricas de Impacto de la Portada */}
+        <div className="p-4 sm:p-5 bg-slate-950/60 rounded-2xl border border-slate-800/80 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                <BarChart3 size={15} className="text-sky-400" /> Indicadores de Impacto en Portada
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Edita o elimina los números destacados que aparecen debajo de tu presentación (+15, +50, 99.9%, etc.).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setFormData((prev) => ({
+                  ...prev,
+                  impact_metrics: [...prev.impact_metrics, { value: "", label: "" }],
+                }))
+              }
+              className="text-xs font-bold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Plus size={14} /> Agregar Indicador
+            </button>
+          </div>
+
+          {formData.impact_metrics.length === 0 ? (
+            <p className="text-xs text-slate-500 italic py-2">
+              No hay indicadores configurados. La barra de métricas permanecerá oculta en la portada.
+            </p>
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {formData.impact_metrics.map((metric, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-2 bg-slate-900/60 border border-slate-800 p-3 rounded-xl"
+                >
+                  <div className="flex-1 space-y-2">
+                    <input
+                      type="text"
+                      placeholder="Valor (Ej. +15 o 99.9%)"
+                      value={metric.value}
+                      onChange={(e) => {
+                        const updated = [...formData.impact_metrics];
+                        updated[idx] = { ...updated[idx], value: e.target.value };
+                        setFormData({ ...formData, impact_metrics: updated });
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono font-bold text-sky-400 focus:border-sky-500 outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Descripción (Ej. Proyectos & Redes MikroTik)"
+                      value={metric.label}
+                      onChange={(e) => {
+                        const updated = [...formData.impact_metrics];
+                        updated[idx] = { ...updated[idx], label: e.target.value };
+                        setFormData({ ...formData, impact_metrics: updated });
+                      }}
+                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:border-sky-500 outline-none"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        impact_metrics: prev.impact_metrics.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    title="Eliminar indicador"
+                    className="p-2 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Vista previa en vivo */}

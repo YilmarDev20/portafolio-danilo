@@ -2,7 +2,7 @@ import jsPDF from "jspdf";
 import type { Profile } from "../../profile/types/profile.types";
 import type { ExperienceItem } from "../types/experience.types";
 import type { CVLanguage, CVEducation, CVThemeKey } from "../types/cv.types";
-import type { Certificate } from "../types/portafolio-type";
+import type { Certificate, Project } from "../types/portafolio-type";
 import { getCVTheme } from "./cvThemes";
 
 export interface AtsSkillCategory {
@@ -16,6 +16,7 @@ export interface AtsPdfInput {
   experiences: ExperienceItem[];
   educationList: CVEducation[];
   certificates?: Certificate[];
+  projects?: Project[];
   skillCategories?: AtsSkillCategory[];
   languagesList: CVLanguage[];
   competenciesList: string[];
@@ -33,6 +34,7 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     experiences,
     educationList,
     certificates = [],
+    projects = [],
     skillCategories = [],
     languagesList,
     competenciesList,
@@ -329,6 +331,36 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
       .map((lang) => `${lang.language}: ${lang.level}`)
       .join(" | ");
     writeWrappedText(langLine, marginX, contentWidth, 8.2, 3.7, [15, 23, 42], "normal");
+  }
+
+  // 6. PROYECTOS DESTACADOS (Opcional)
+  if (projects.length > 0) {
+    addSectionHeader("PROYECTOS DESTACADOS", "skills");
+    for (const proj of projects) {
+      ensureSpace(11);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8.8);
+      pdf.setTextColor(15, 23, 42);
+      const headerLine = proj.category ? `${proj.title} | ${proj.category}` : proj.title;
+      pdf.text(headerLine, marginX + 2, y);
+      y += 3.8;
+
+      if (proj.description) {
+        writeWrappedText(proj.description, marginX + 2, contentWidth - 2, 8.0, 3.5, [51, 65, 85], "normal");
+      }
+      if (proj.tech_used && proj.tech_used.length > 0) {
+        writeWrappedText(
+          `Tecnologías: ${proj.tech_used.join(" • ")}`,
+          marginX + 2,
+          contentWidth - 2,
+          7.8,
+          3.5,
+          theme.primaryRgb,
+          "bold"
+        );
+      }
+      y += 1.5;
+    }
   }
 
   return pdf;

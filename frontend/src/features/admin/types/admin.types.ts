@@ -8,6 +8,7 @@ export interface ProjectFormData {
   video_url: string;
   project_url: string;
   github_url: string;
+  show_in_cv?: boolean;
 }
 
 export interface AdminStats {

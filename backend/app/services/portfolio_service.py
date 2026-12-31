@@ -46,7 +46,13 @@ DEFAULT_PROFILE = {
     "hero_cta_text": "Contáctame",
     "contact_title": "¿Hablamos?",
     "contact_subtitle": "Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo.",
-    "cv_updated_at": "Actualizado 2026"
+    "cv_updated_at": "Actualizado 2026",
+    "impact_metrics": [
+        {"value": "+15", "label": "Proyectos & Redes MikroTik"},
+        {"value": "+50", "label": "Equipos & Servidores Mantenidos"},
+        {"value": "99.9%", "label": "Disponibilidad & Uptime"},
+        {"value": "100%", "label": "Compromiso & Entrega a Tiempo"},
+    ],
 }
 
 DEFAULT_EXPERIENCES = [
@@ -381,27 +387,54 @@ class PortfolioService:
 
     @staticmethod
     def create_project(project_data: ProjectSchema) -> dict:
+        data = project_data.model_dump(exclude_none=True)
+        extra_keys = {"show_in_cv"}
         try:
-            data = project_data.model_dump(exclude_none=True)
             response = supabase.table("projects").insert(data).execute()
             if response.data:
                 return response.data[0]
-            return {}
         except Exception as e:
+            if any(k in data for k in extra_keys):
+                try:
+                    base_data = {k: v for k, v in data.items() if k not in extra_keys}
+                    response = supabase.table("projects").insert(base_data).execute()
+                    if response.data:
+                        row = {**response.data[0], **{k: data[k] for k in extra_keys if k in data}}
+                        cached = _load_list_cache(PROJECTS_CACHE_FILE)
+                        _save_list_cache(PROJECTS_CACHE_FILE, [row, *cached])
+                        return row
+                except Exception:
+                    pass
             print(f"Error al crear proyecto: {e}")
-            return {}
+        return {}
 
     @staticmethod
     def update_project(project_id: int, project_data) -> dict:
+        data = project_data.model_dump(exclude_none=True)
+        extra_keys = {"show_in_cv"}
         try:
-            data = project_data.model_dump(exclude_none=True)
             response = supabase.table("projects").update(data).eq("id", project_id).execute()
             if response.data:
                 return response.data[0]
-            return {}
         except Exception as e:
+            if any(k in data for k in extra_keys):
+                try:
+                    base_data = {k: v for k, v in data.items() if k not in extra_keys}
+                    if base_data:
+                        response = supabase.table("projects").update(base_data).eq("id", project_id).execute()
+                        base_row = response.data[0] if response.data else {"id": project_id}
+                    else:
+                        base_row = {"id": project_id}
+                    cached = _load_list_cache(PROJECTS_CACHE_FILE)
+                    updated_cache = [
+                        {**p, **data} if p.get("id") == project_id else p for p in cached
+                    ]
+                    _save_list_cache(PROJECTS_CACHE_FILE, updated_cache)
+                    return {**base_row, **data}
+                except Exception:
+                    pass
             print(f"Error al actualizar proyecto: {e}")
-            return {}
+        return {}
 
     @staticmethod
     def delete_project(project_id: int) -> bool:
@@ -617,7 +650,7 @@ class PortfolioService:
             return merged
         except Exception as e:
             # Si faltan columnas nuevas en Supabase, reintentar con columnas base
-            extra_keys = {"hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url", "show_email_in_cv"}
+            extra_keys = {"hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url", "show_email_in_cv", "impact_metrics"}
             try:
                 base_payload = {k: v for k, v in merged.items() if k not in extra_keys}
                 supabase.table("profile").upsert(base_payload).execute()
