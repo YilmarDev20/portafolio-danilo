@@ -15,6 +15,7 @@ import {
   Menu,
   ArrowUp,
   ArrowDown,
+  Plus,
 } from "lucide-react";
 import { useAdminProjects } from "./hooks/useAdminProjects";
 import { useProfile } from "../profile/hooks/useProfile";
@@ -34,7 +35,6 @@ import { ContactSettings } from "./components/ContactSettings";
 import { AvailabilitySettings } from "./components/AvailabilitySettings";
 import { CertificateManager } from "./components/CertificateManager";
 import { ServiceManager } from "./components/ServiceManager";
-import { MessagesManager } from "./components/MessagesManager";
 import { AnalyticsManager } from "./components/AnalyticsManager";
 
 // Modal ATS de previsualización
@@ -171,13 +171,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
 
           <div className="flex items-center gap-3">
             {activeSection === "projects" && (
-              <button
-                onClick={refreshProjects}
-                title="Refrescar lista"
-                className="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl border border-slate-800 transition-all cursor-pointer"
-              >
-                <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-              </button>
+              <>
+                <button
+                  onClick={handleOpenCreate}
+                  className="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-3.5 py-2 rounded-xl font-bold text-xs shadow-lg shadow-sky-900/30 transition-all cursor-pointer active:scale-95"
+                >
+                  <Plus size={15} />
+                  <span>Nuevo Proyecto</span>
+                </button>
+                <button
+                  onClick={refreshProjects}
+                  title="Refrescar lista"
+                  className="p-2 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl border border-slate-800 transition-all cursor-pointer"
+                >
+                  <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+                </button>
+              </>
             )}
 
             {isAuthenticated ? (
@@ -520,11 +529,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
               isSaving={savingProfile}
               onSave={(data) => updateProfile(data, adminKey)}
             />
-          )}
-
-          {/* SECCIÓN 6B: BANDEJA DE MENSAJES */}
-          {activeSection === "messages" && (
-            <MessagesManager adminKey={adminKey} />
           )}
 
           {/* SECCIÓN 7: DISPONIBILIDAD */}

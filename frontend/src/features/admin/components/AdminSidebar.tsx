@@ -12,7 +12,6 @@ import {
   Plus,
   Award,
   Wrench,
-  Mail,
   BarChart3,
 } from "lucide-react";
 
@@ -26,7 +25,6 @@ export type AdminSection =
   | "cv"
   | "identity"
   | "contact"
-  | "messages"
   | "availability";
 
 interface AdminSidebarProps {
@@ -103,11 +101,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       icon: <PhoneCall size={18} />,
     },
     {
-      id: "messages",
-      label: "Bandeja de Mensajes",
-      icon: <Mail size={18} />,
-    },
-    {
       id: "availability",
       label: "Presentación & Disponibilidad",
       icon: <Sparkles size={18} />,
@@ -163,7 +156,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             className="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-sky-900/30 cursor-pointer active:scale-95"
           >
             <Plus size={16} />
-            <span>+ Nuevo Proyecto</span>
+            <span>Nuevo Proyecto</span>
           </button>
         </div>
 

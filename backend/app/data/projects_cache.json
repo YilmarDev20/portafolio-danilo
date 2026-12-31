@@ -20,7 +20,8 @@
     "project_url": null,
     "github_url": "https://github.com",
     "created_at": "2026-09-09T01:15:07.440242+00:00",
-    "sort_order": 0
+    "sort_order": 0,
+    "show_in_cv": false
   },
   {
     "id": 2,
@@ -42,6 +43,7 @@
     "project_url": null,
     "github_url": "https://github.com",
     "created_at": "2026-09-09T01:15:07.440242+00:00",
-    "sort_order": 0
+    "sort_order": 0,
+    "show_in_cv": false
   }
 ]
