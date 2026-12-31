@@ -90,8 +90,11 @@ CREATE TABLE IF NOT EXISTS public.experiences (
     type TEXT DEFAULT 'work',
     achievements TEXT[] DEFAULT '{}',
     skills TEXT[] DEFAULT '{}',
+    sort_order INT DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+ALTER TABLE public.experiences ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
 
 -- 7. TABLA: skills (Stack técnico organizado por categorías)
 CREATE TABLE IF NOT EXISTS public.skills (

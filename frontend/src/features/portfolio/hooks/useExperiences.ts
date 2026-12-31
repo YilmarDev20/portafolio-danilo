@@ -118,6 +118,21 @@ export const useExperiences = () => {
     }
   };
 
+  const reorderExperiences = async (
+    orderedIds: number[],
+    adminKey: string
+  ): Promise<boolean> => {
+    try {
+      const reordered = await experienceService.reorderExperiences(orderedIds, adminKey);
+      setExperiences(reordered);
+      toast.success("Orden actualizado.");
+      return true;
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || "No se pudo reordenar.");
+      return false;
+    }
+  };
+
   return {
     experiences,
     loading,
@@ -125,5 +140,6 @@ export const useExperiences = () => {
     addExperience,
     editExperience,
     removeExperience,
+    reorderExperiences,
   };
 };

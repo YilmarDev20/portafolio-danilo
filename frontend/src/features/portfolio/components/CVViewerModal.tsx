@@ -377,6 +377,15 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
                       ))}
                     </ul>
                   )}
+
+                  {item.skills && item.skills.length > 0 && (
+                    <p className="text-xs text-[#334155] pt-1">
+                      <span className="font-semibold" style={{ color: theme.primaryHex }}>
+                        Tecnologías:
+                      </span>{" "}
+                      {item.skills.join(" • ")}
+                    </p>
+                  )}
                 </article>
               ))}
             </div>

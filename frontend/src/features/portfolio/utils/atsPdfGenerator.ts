@@ -377,6 +377,19 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
         }
       }
 
+      if (item.skills && item.skills.length > 0) {
+        y += 0.5;
+        writeWrappedText(
+          `Tecnologías: ${item.skills.join(" • ")}`,
+          marginX + 4,
+          contentWidth - 4,
+          8.8,
+          4.4,
+          theme.primaryRgb,
+          "bold"
+        );
+      }
+
       if (pdf.getNumberOfPages() === startPage && y - 1.5 > startY) {
         pdf.setDrawColor(...theme.guideRgb);
         pdf.setLineWidth(0.7);

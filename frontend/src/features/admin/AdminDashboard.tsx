@@ -72,6 +72,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
     addExperience,
     editExperience,
     removeExperience,
+    reorderExperiences,
   } = useExperiences();
   const {
     categories: skillCategories,
@@ -432,6 +433,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
               onAdd={addExperience}
               onEdit={editExperience}
               onDelete={removeExperience}
+              onReorder={reorderExperiences}
             />
           )}
 

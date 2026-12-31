@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from typing import List
+from pydantic import BaseModel
 from app.schemas.portfolio_schema import (
     ExperienceSchema,
     ExperienceCreateSchema,
@@ -10,12 +11,25 @@ from app.api.v1.endpoints.projects_routes import verify_admin_key
 
 router = APIRouter()
 
+class ExperienceReorderPayload(BaseModel):
+    ordered_ids: List[int]
+
 @router.get("", response_model=List[ExperienceSchema])
 def get_experiences():
     """
     Obtiene la lista de experiencias profesionales y académicas.
     """
     return portfolio_service.get_all_experiences()
+
+@router.put("/reorder", response_model=List[ExperienceSchema])
+def reorder_experiences(
+    payload: ExperienceReorderPayload,
+    _auth: bool = Depends(verify_admin_key)
+):
+    """
+    Reordena las experiencias según la lista de IDs proporcionada (requiere clave admin).
+    """
+    return portfolio_service.reorder_experiences(payload.ordered_ids)
 
 @router.post("", response_model=ExperienceSchema)
 def create_experience(

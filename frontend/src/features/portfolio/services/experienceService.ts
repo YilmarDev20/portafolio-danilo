@@ -42,4 +42,16 @@ export const experienceService = {
     });
     return true;
   },
+
+  reorderExperiences: async (
+    orderedIds: number[],
+    adminKey: string
+  ): Promise<ExperienceItem[]> => {
+    const res = await apiClient.put<ExperienceItem[]>(
+      "/portfolio/experiences/reorder",
+      { ordered_ids: orderedIds },
+      { headers: { "x-admin-key": adminKey } }
+    );
+    return res.data;
+  },
 };

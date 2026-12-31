@@ -8,6 +8,8 @@ import {
   X,
   GraduationCap,
   FolderGit2,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import type {
   ExperienceItem,
@@ -24,6 +26,7 @@ interface ExperienceManagerProps {
     adminKey: string
   ) => Promise<boolean>;
   onDelete: (id: number, adminKey: string) => Promise<boolean>;
+  onReorder?: (orderedIds: number[], adminKey: string) => Promise<boolean>;
 }
 
 export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
@@ -32,6 +35,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
   onAdd,
   onEdit,
   onDelete,
+  onReorder,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -179,7 +183,7 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
 
       {/* Listado de Experiencias */}
       <div className="grid gap-4">
-        {experiences.map((item) => (
+        {experiences.map((item, index) => (
           <div
             key={item.id}
             className="p-6 rounded-3xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700/80 transition-all flex flex-col sm:flex-row justify-between gap-4"
@@ -231,6 +235,42 @@ export const ExperienceManager: React.FC<ExperienceManagerProps> = ({
 
             {/* Acciones */}
             <div className="flex sm:flex-col gap-2 shrink-0 justify-end sm:justify-start">
+              {onReorder && (
+                <div className="flex sm:flex-row gap-1">
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() => {
+                      const ids = experiences.map((e) => e.id).filter((id): id is number => id !== undefined);
+                      if (index > 0 && ids.length === experiences.length) {
+                        const next = [...ids];
+                        [next[index - 1], next[index]] = [next[index], next[index - 1]];
+                        onReorder(next, adminKey);
+                      }
+                    }}
+                    className="p-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-30 text-slate-300 rounded-lg border border-slate-800 transition-all cursor-pointer"
+                    title="Subir posición (mostrar antes)"
+                  >
+                    <ArrowUp size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === experiences.length - 1}
+                    onClick={() => {
+                      const ids = experiences.map((e) => e.id).filter((id): id is number => id !== undefined);
+                      if (index < experiences.length - 1 && ids.length === experiences.length) {
+                        const next = [...ids];
+                        [next[index], next[index + 1]] = [next[index + 1], next[index]];
+                        onReorder(next, adminKey);
+                      }
+                    }}
+                    className="p-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-30 text-slate-300 rounded-lg border border-slate-800 transition-all cursor-pointer"
+                    title="Bajar posición (mostrar después)"
+                  >
+                    <ArrowDown size={14} />
+                  </button>
+                </div>
+              )}
               <button
                 onClick={() => handleOpenEdit(item)}
                 className="p-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl transition-all cursor-pointer"

@@ -561,14 +561,52 @@ class PortfolioService:
     @staticmethod
     def get_all_experiences() -> List[dict]:
         cached = _load_cached_experiences()
+        cached_order = {e.get("id"): idx for idx, e in enumerate(cached) if e.get("id") is not None}
         try:
             res = supabase.table("experiences").select("*").order("id", desc=False).execute()
             if res.data and len(res.data) > 0:
-                _save_cached_experiences(res.data)
-                return res.data
+                items = list(res.data)
+                # Respetar sort_order si existe en BD, o el orden personalizado guardado en caché
+                items.sort(
+                    key=lambda x: (
+                        x.get("sort_order")
+                        if isinstance(x.get("sort_order"), int) and x.get("sort_order") > 0
+                        else cached_order.get(x.get("id"), 9999),
+                        x.get("id") or 0,
+                    )
+                )
+                _save_cached_experiences(items)
+                return items
             return cached
         except Exception:
             return cached
+
+    @staticmethod
+    def reorder_experiences(ordered_ids: List[int]) -> List[dict]:
+        current = PortfolioService.get_all_experiences()
+        by_id = {e.get("id"): e for e in current if e.get("id") is not None}
+        reordered: List[dict] = []
+        seen = set()
+        for idx, eid in enumerate(ordered_ids, start=1):
+            if eid in by_id and eid not in seen:
+                item = {**by_id[eid], "sort_order": idx}
+                reordered.append(item)
+                seen.add(eid)
+        for item in current:
+            eid = item.get("id")
+            if eid not in seen:
+                reordered.append({**item, "sort_order": len(reordered) + 1})
+
+        _save_cached_experiences(reordered)
+        try:
+            for item in reordered:
+                if item.get("id") is not None:
+                    supabase.table("experiences").update(
+                        {"sort_order": item["sort_order"]}
+                    ).eq("id", item["id"]).execute()
+        except Exception:
+            pass
+        return reordered
 
     @staticmethod
     def create_experience(exp_data) -> dict:

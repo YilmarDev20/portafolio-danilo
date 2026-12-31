@@ -1,68 +1,52 @@
 [
   {
-    "id": 1,
-    "period": "2023 — Presente",
-    "role": "Hola que tal",
-    "organization": "Servicios Técnicos Corporativos & Consultoría",
-    "location": "Pisco, Ica, Perú",
+    "id": 4,
+    "period": "2021 - 2023",
+    "role": "TECNICO EN REDES",
+    "organization": "Nexby Informática & Redes",
+    "location": "Pisco, Perú",
     "type": "work",
     "achievements": [
-      "Configuración y administración de routers MikroTik mediante WinBox: despliegue de balanceo de carga Failover (doble WAN), segmentación de red mediante VLANs y reglas de Firewall.",
-      "Despliegue de enlaces VPN seguros (WireGuard y OpenVPN) para conexión remota de sucursales y personal administrativo.",
-      "Mantenimiento preventivo y correctivo de hardware: diagnóstico electrónico de placas base, repotenciación de servidores y soporte a periféricos industriales.",
-      "Mapeo y optimización de redes LAN con cableado estructurado Cat6, reduciendo la latencia y eliminando cuellos de botella."
+      "Instalación, alineación y configuración de antenas inalámbricas, routers (nivel básico en MikroTik) y repetidores para enlaces de acceso a internet.",
+      "Tendido, ponchado y certificación básica de cableado estructurado para redes locales (LAN) y estaciones de trabajo.",
+      "Diagnóstico y resolución de incidentes de conectividad inalámbrica: mitigación de ruido e interferencia mediante cambio de canales y ajuste de ancho de banda (20/40 MHz).",
+      "Mantenimiento preventivo, monitoreo de estabilidad de enlaces y pruebas de rendimiento para reducir caídas de servicio."
     ],
     "skills": [
-      "MikroTik",
-      "WinBox",
-      "VLANs",
-      "Failover",
-      "VPNs",
-      "Windows Server",
-      "Hardware PC"
-    ]
+      "Mikrotik"
+    ],
+    "created_at": "2026-12-31T14:15:35.203455+00:00"
   },
   {
-    "id": 2,
-    "period": "2024 — Presente",
-    "role": "Desarrollador de Software Fullstack & APIs",
-    "organization": "Proyectos de Sistemas & Arquitectura Web",
-    "location": "Remoto / Pisco",
-    "type": "project",
+    "id": 5,
+    "period": "2024 - 2025",
+    "role": "SOPORTE DE TI",
+    "organization": "Servicios Cortez",
+    "location": "Pisco, Perú",
+    "type": "work",
     "achievements": [
-      "Diseño y desarrollo de APIs RESTful de alto rendimiento utilizando FastAPI, Python y Pydantic con validación de datos estricta.",
-      "Integración de bases de datos PostgreSQL en la nube (Supabase) con políticas de seguridad a nivel de fila (Row Level Security).",
-      "Construcción de interfaces de usuario reactivas con React 19, TypeScript y Tailwind CSS bajo el patrón de arquitectura por Features.",
-      "Implementación de paneles de administración protegidos para la gestión dinámica de contenidos multimedia (CRUD)."
+      "Atención presencial directa a usuarios, recepción de equipos en taller y diagnóstico integral de fallas de hardware y software.",
+      "Mantenimiento preventivo y correctivo de laptops y PCs de escritorio: desarme completo, limpieza interna, cambio de pasta térmica y repotenciación mediante reemplazo de discos duros (HDD/SSD).",
+      "Mantenimiento, reparación y configuración de impresoras multifuncionales (Epson, Canon y HP), incluyendo reseteo de contadores de tinta y solución de atascos o errores de impresión.",
+      "Formateo, instalación de sistemas operativos, controladores y aplicativos solicitados por el usuario, brindando capacitación y guía paso a paso para el uso óptimo del equipo."
     ],
-    "skills": [
-      "FastAPI",
-      "Python",
-      "React 19",
-      "TypeScript",
-      "PostgreSQL",
-      "Supabase",
-      "Git"
-    ]
+    "skills": [],
+    "created_at": "2026-12-31T14:22:23.81713+00:00"
   },
   {
-    "id": 3,
-    "period": "En formación avanzada",
-    "role": "Estudiante de Ingeniería de Sistemas e Informática",
-    "organization": "Universidad Tecnológica del Perú (UTP)",
-    "location": "Pisco / Ica, Perú",
-    "type": "education",
+    "id": 6,
+    "period": "2026 - Presente",
+    "role": "Analista de Mesa de Ayuda (Help Desk N1)",
+    "organization": "Tivit Latam – XMS (Proyecto AXA Colpatria)",
+    "location": "Remoto (Perú – Colombia)",
+    "type": "work",
     "achievements": [
-      "Sólida base en algoritmos, estructuras de datos, patrones de diseño de software y metodologías ágiles (Scrum).",
-      "Diseño y normalización de bases de datos relacionales (PostgreSQL, MySQL) y desarrollo en Java con Spring Boot.",
-      "Participación activa en proyectos de resolución de problemas tecnológicos aplicados a la productividad de empresas locales."
+      "Atención remota omnicanal (telefonía IP, Xcally y Microsoft Teams) como primer punto de contacto para usuarios corporativos internacionales del sector asegurador (Colombia), aplicando protocolos de validación de identidad y preguntas de seguridad.",
+      "Gestión de identidades y accesos (IAM): administración de cuentas, validación de permisos, desbloqueos y restablecimiento de credenciales en Active Directory, IBM AS/400 (ambientes de producción, desarrollo y pruebas) y aplicativos core de negocio.",
+      "Soporte y aprovisionamiento de autenticación multifactor (MFA / tokens RSA SecurID) en dispositivos móviles Android e iOS, así como diagnóstico de conectividad VPN, intranet corporativa y entornos virtualizados Citrix (cliente local y acceso web).",
+      "Configuración y reparación de suites Microsoft Office / M365, instalación de aplicativos corporativos mediante gestión de excepciones de hardening (elevación controlada de privilegios) y registro, seguimiento y escalamiento de tickets bajo estándares ITSM en Aranda Service Desk."
     ],
-    "skills": [
-      "Java",
-      "Spring Boot",
-      "Bases de Datos SQL",
-      "Arquitectura de Software",
-      "Scrum"
-    ]
+    "skills": [],
+    "created_at": "2026-12-31T14:31:06.345884+00:00"
   }
 ]
