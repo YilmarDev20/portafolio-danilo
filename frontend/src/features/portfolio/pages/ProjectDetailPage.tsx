@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   ArrowLeft, Github, ExternalLink, Box,
-  ChevronLeft, ChevronRight, MessageCircle, CheckCircle2,
+  ChevronLeft, ChevronRight, MessageCircle,
   Layers, Sparkles, Info,
   Share2, Target, Cpu, TrendingUp
 } from "lucide-react";
@@ -96,10 +96,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
         
         {/* Encabezado del Caso de Estudio */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
-            <span>Caso de Estudio Técnico • Metodología STAR</span>
-            <span>•</span>
-            <span>ID #{project.id}</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-500">
+            <span>Proyecto Exhibido</span>
+            {project.client_or_context && (
+              <>
+                <span>•</span>
+                <span className="text-sky-400">{project.client_or_context}</span>
+              </>
+            )}
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight">
@@ -140,7 +144,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
               rel="noreferrer"
               className="bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition-all"
             >
-              <MessageCircle size={18} /> Cotizar Proyecto Similar
+              <MessageCircle size={18} /> Consultar sobre este proyecto
             </a>
           </div>
         </div>
@@ -206,66 +210,74 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
           )}
         </div>
 
-        {/* ESTRUCTURA METODOLOGÍA STAR (Lo que buscan reclutadores y líderes técnicos) */}
-        <div className="grid md:grid-cols-3 gap-6">
-          
-          <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
-            <div className="p-3 bg-sky-500/10 text-sky-400 rounded-xl w-fit border border-sky-500/20">
-              <Target size={20} />
-            </div>
-            <h3 className="text-base font-bold text-white">1. El Desafío / Situación</h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Necesidad de infraestructura de alta disponibilidad o arquitectura de software eficiente para mitigar caídas de servicio y asegurar la continuidad operativa de la empresa.
-            </p>
-          </div>
+        {/* Detalles del Proyecto (100% dinámicos, solo se muestran los campos completados) */}
+        {(() => {
+          const hasChallenge = Boolean(project.challenge && project.challenge.trim());
+          const hasResults = Boolean(project.results && project.results.trim());
+          const colClass =
+            hasChallenge && hasResults
+              ? "md:grid-cols-3"
+              : hasChallenge || hasResults
+                ? "md:grid-cols-2"
+                : "grid-cols-1";
 
-          <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
-            <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl w-fit border border-emerald-500/20">
-              <Cpu size={20} />
-            </div>
-            <h3 className="text-base font-bold text-white">2. Solución e Implementación</h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              {project.description}
-            </p>
-          </div>
+          return (
+            <div className={`grid ${colClass} gap-6`}>
+              {hasChallenge && (
+                <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
+                  <div className="p-3 bg-sky-500/10 text-sky-400 rounded-xl w-fit border border-sky-500/20">
+                    <Target size={20} />
+                  </div>
+                  <h3 className="text-base font-bold text-white">1. El Desafío / Situación</h3>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {project.challenge}
+                  </p>
+                </div>
+              )}
 
-          <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
-            <div className="p-3 bg-purple-500/10 text-purple-400 rounded-xl w-fit border border-purple-500/20">
-              <TrendingUp size={20} />
-            </div>
-            <h3 className="text-base font-bold text-white">3. Impacto & Resultados</h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              99.9% de estabilidad comprobada, tiempos de respuesta optimizados y entrega cumpliendo estándares estrictos de seguridad e ingeniería de sistemas.
-            </p>
-          </div>
+              <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
+                <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl w-fit border border-emerald-500/20">
+                  <Cpu size={20} />
+                </div>
+                <h3 className="text-base font-bold text-white">
+                  {hasChallenge || hasResults ? "2. Solución e Implementación" : "Descripción & Solución Implementada"}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  {project.description}
+                </p>
+              </div>
 
-        </div>
+              {hasResults && (
+                <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
+                  <div className="p-3 bg-purple-500/10 text-purple-400 rounded-xl w-fit border border-purple-500/20">
+                    <TrendingUp size={20} />
+                  </div>
+                  <h3 className="text-base font-bold text-white">3. Impacto & Resultados</h3>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {project.results}
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Desglose Técnico & Stack */}
         <div className="grid md:grid-cols-3 gap-8">
-          
-          <div className="md:col-span-2 space-y-8">
-            <div className="bg-slate-900/40 border border-slate-800/80 p-8 rounded-3xl space-y-4">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <Info size={20} className="text-sky-400" /> Resumen de Entrega Técnica
-              </h3>
-              <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-                El proyecto fue desarrollado bajo una metodología rigurosa, asegurando que cada componente fuera testeado tanto en condiciones de carga como en escenarios de contingencia o failover.
-              </p>
-              <div className="pt-4 border-t border-slate-800/60 grid sm:grid-cols-2 gap-4 text-xs text-slate-400">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-400" />
-                  <span>Configuración verificada y documentada</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-400" />
-                  <span>Buenas prácticas de ingeniería y seguridad</span>
-                </div>
+          {project.technical_summary && project.technical_summary.trim() !== "" && (
+            <div className="md:col-span-2 space-y-8">
+              <div className="bg-slate-900/40 border border-slate-800/80 p-8 rounded-3xl space-y-4">
+                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Info size={20} className="text-sky-400" /> Resumen de Entrega Técnica
+                </h3>
+                <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
+                  {project.technical_summary}
+                </p>
               </div>
             </div>
-          </div>
+          )}
 
-          <div className="space-y-6">
+          <div className={`space-y-6 ${project.technical_summary && project.technical_summary.trim() !== "" ? "" : "md:col-span-3 grid sm:grid-cols-2 gap-6 space-y-0"}`}>
             {/* Stack Tecnológico */}
             <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-4">
               <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
@@ -284,13 +296,14 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
               </div>
             </div>
 
-            {/* Tarjeta de Contacto / Cotización */}
+            {/* Tarjeta de Contacto directo */}
             <div className="bg-gradient-to-br from-sky-950/40 to-slate-900 border border-sky-500/20 p-6 rounded-3xl space-y-4">
               <h4 className="text-base font-bold text-white flex items-center gap-2">
-                <Sparkles size={18} className="text-sky-400" /> ¿Requieres un trabajo similar?
+                <Sparkles size={18} className="text-sky-400" /> ¿Te interesa este proyecto?
               </h4>
               <p className="text-xs text-slate-300 leading-relaxed">
-                Ofrezco soporte especializado en Pisco y proyectos remotos para empresas y particulares.
+                {profile?.contact_subtitle ||
+                  "Escríbeme por WhatsApp si deseas conocer más detalles técnicos o conversar sobre oportunidades."}
               </p>
               <a
                 href={whatsappUrl}

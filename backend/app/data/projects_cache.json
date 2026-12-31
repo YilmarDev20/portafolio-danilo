@@ -21,7 +21,11 @@
     "github_url": "https://github.com",
     "created_at": "2026-09-09T01:15:07.440242+00:00",
     "sort_order": 0,
-    "show_in_cv": false
+    "show_in_cv": false,
+    "challenge": null,
+    "results": null,
+    "technical_summary": null,
+    "client_or_context": null
   },
   {
     "id": 2,
@@ -44,6 +48,38 @@
     "github_url": "https://github.com",
     "created_at": "2026-09-09T01:15:07.440242+00:00",
     "sort_order": 0,
-    "show_in_cv": false
+    "show_in_cv": false,
+    "challenge": null,
+    "results": null,
+    "technical_summary": null,
+    "client_or_context": null
+  },
+  {
+    "id": 3,
+    "title": "Vantix POS — Sistema ERP & Punto de Venta Multitienda",
+    "description": "Sistema ERP y punto de venta multitienda desarrollado para digitalizar la operación comercial de Zarely Moda & Accesorios (sucursales Dos Palmas e Independencia). Gestiona inventario con control Kardex, variantes de producto, impresión de etiquetas de código de barras, transferencias entre almacenes, apertura y cierre de caja, control de créditos e integración directa con catálogo web en tiempo real.",
+    "category": "Desarrollo Fullstack",
+    "tech_used": [
+      "Java 21",
+      "Spring Boot",
+      "React",
+      "TypeScript",
+      "PostgreSQL",
+      "Tailwind CSS",
+      "REST APIs",
+      "Docker"
+    ],
+    "image_url": null,
+    "gallery_urls": [],
+    "video_url": null,
+    "project_url": null,
+    "github_url": null,
+    "created_at": "2026-12-31T19:51:46.924452+00:00",
+    "sort_order": 0,
+    "show_in_cv": false,
+    "challenge": null,
+    "results": null,
+    "technical_summary": null,
+    "client_or_context": null
   }
 ]

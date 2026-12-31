@@ -18,10 +18,18 @@ CREATE TABLE IF NOT EXISTS public.projects (
     project_url TEXT,
     github_url TEXT,
     show_in_cv BOOLEAN DEFAULT false,
+    challenge TEXT,
+    results TEXT,
+    technical_summary TEXT,
+    client_or_context TEXT,
     created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS show_in_cv BOOLEAN DEFAULT false;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS challenge TEXT;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS results TEXT;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS technical_summary TEXT;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS client_or_context TEXT;
 
 -- 2. TABLA: services (Especialidades técnicas)
 CREATE TABLE IF NOT EXISTS public.services (

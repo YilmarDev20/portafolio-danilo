@@ -19,6 +19,10 @@ export interface Project {
   project_url?: string;
   github_url?: string;     // Enlace al repositorio GitHub
   show_in_cv?: boolean;    // Opcional: incluir en el CV ATS
+  challenge?: string;
+  results?: string;
+  technical_summary?: string;
+  client_or_context?: string;
   created_at: string;
 }
 

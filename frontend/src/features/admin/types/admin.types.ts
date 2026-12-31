@@ -9,6 +9,10 @@ export interface ProjectFormData {
   project_url: string;
   github_url: string;
   show_in_cv?: boolean;
+  challenge?: string;
+  results?: string;
+  technical_summary?: string;
+  client_or_context?: string;
 }
 
 export interface AdminStats {
