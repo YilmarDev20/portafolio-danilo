@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* Tus estilos personalizados para el portafolio */
+:root {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+body {
+  @apply bg-slate-950 text-slate-50;
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* Reglas de Impresión Profesional (ATS y papel A4/Carta) */
+@media print {
+  @page {
+    margin: 12mm 15mm;
+    size: A4 portrait;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Ocultar el resto de la web, pero nunca ocultar elementos dentro de #cv-paper */
+  #main-portfolio-content,
+  #admin-view-content,
+  #project-detail-content,
+  body > #root > div > header,
+  body > #root > div > footer,
+  a[href^="https://wa.me"],
+  .print\:hidden {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #cv-paper header,
+  #cv-paper section,
+  #cv-paper article,
+  #cv-paper .cv-header {
+    display: block !important;
+    visibility: visible !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* El overlay del modal se transforma en el contenedor principal de la página */
+  #cv-modal-overlay {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* La tarjeta del modal elimina bordes oscuros, sombras y scrolls */
+  #cv-modal-card {
+    position: static !important;
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Hoja del CV: blanco puro, jerarquía ejecutiva 2 tonos (azul marino + sky) compatible ATS */
+  #cv-paper {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-top: 4px solid #1e3a8a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    display: block !important;
+  }
+
+  #cv-paper .cv-header {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    border-bottom: 2px solid #1e3a8a !important;
+  }
+
+  #cv-paper .cv-name {
+    color: #1e3a8a !important;
+  }
+
+  #cv-paper .cv-headline {
+    color: #0284c7 !important;
+  }
+
+  #cv-paper .cv-contact-strip {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1e3a8a !important;
+  }
+
+  #cv-paper .cv-section-title {
+    color: #1e3a8a !important;
+    border-left: 4px solid #0284c7 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+  }
+
+  #cv-paper .cv-exp-item {
+    border-left: 2px solid #bae6fd !important;
+  }
+
+  #cv-paper .cv-skill-pill {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    color: #1e3a8a !important;
+  }
+
+  #cv-paper .cv-lang-strip {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+
+  #cv-paper h3,
+  #cv-paper li {
+    color: #0f172a !important;
+  }
+
+  /* Evitar cortes a mitad de un ítem individual, pero permitir que las secciones fluyan desde la página 1 */
+  .cv-section-title {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cv-header,
+  .cv-item {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}

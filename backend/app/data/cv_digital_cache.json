@@ -1,0 +1,22 @@
+{
+  "summary": "Resumen dinamico de prueba",
+  "education": [
+    {
+      "degree": "Ingeniería de Sistemas e Informática",
+      "institution": "UTP",
+      "period": "2021 — Presente",
+      "location": "Pisco, Perú"
+    }
+  ],
+  "languages": [
+    {
+      "language": "Español",
+      "level": "Nativo"
+    },
+    {
+      "language": "Inglés",
+      "level": "Intermedio B2"
+    }
+  ],
+  "use_portfolio_experiences": true
+}

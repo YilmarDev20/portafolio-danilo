@@ -1,0 +1,391 @@
+import React, { useState, useEffect } from "react";
+import {
+  X, Plus, Trash2, Image, Video, Github, ExternalLink,
+  Layers, Tag, FileText, CheckCircle2, Eye, Sparkles
+} from "lucide-react";
+import type { Project } from "../../portfolio/types/portafolio-type";
+import type { ProjectFormData } from "../types/admin.types";
+import { ImageUploader } from "./ImageUploader";
+
+interface ProjectFormModalProps {
+  isOpen: boolean;
+  editingProject?: Project | null;
+  isSubmitting: boolean;
+  adminKey?: string;
+  onSave: (data: ProjectFormData, id?: number) => Promise<boolean>;
+  onClose: () => void;
+}
+
+const DEFAULT_CATEGORIES = [
+  "Desarrollo Fullstack",
+  "Soporte TI & Hardware",
+  "Redes & Telecomunicaciones",
+  "Servidores & Linux",
+  "Base de Datos & Cloud",
+];
+
+const INITIAL_FORM: ProjectFormData = {
+  title: "",
+  description: "",
+  category: "Desarrollo Fullstack",
+  tech_used: [],
+  image_url: "",
+  gallery_urls: [""],
+  video_url: "",
+  project_url: "",
+  github_url: "",
+};
+
+export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
+  isOpen,
+  editingProject,
+  isSubmitting,
+  adminKey = "",
+  onSave,
+  onClose,
+}) => {
+  const [formData, setFormData] = useState<ProjectFormData>(INITIAL_FORM);
+  const [techInput, setTechInput] = useState("");
+
+  useEffect(() => {
+    if (editingProject) {
+      setFormData({
+        title: editingProject.title || "",
+        description: editingProject.description || "",
+        category: editingProject.category || "Desarrollo Fullstack",
+        tech_used: editingProject.tech_used || [],
+        image_url: editingProject.image_url || "",
+        gallery_urls:
+          editingProject.gallery_urls && editingProject.gallery_urls.length > 0
+            ? [...editingProject.gallery_urls]
+            : [""],
+        video_url: editingProject.video_url || "",
+        project_url: editingProject.project_url || "",
+        github_url: editingProject.github_url || "",
+      });
+    } else {
+      setFormData(INITIAL_FORM);
+    }
+    setTechInput("");
+  }, [editingProject, isOpen]);
+
+  if (!isOpen) return null;
+
+  // Manejo de tecnologías (chips)
+  const handleAddTech = () => {
+    const trimmed = techInput.trim();
+    if (trimmed && !formData.tech_used.includes(trimmed)) {
+      setFormData({ ...formData, tech_used: [...formData.tech_used, trimmed] });
+      setTechInput("");
+    }
+  };
+
+  const handleKeyDownTech = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      handleAddTech();
+    }
+  };
+
+  const handleRemoveTech = (tech: string) => {
+    setFormData({
+      ...formData,
+      tech_used: formData.tech_used.filter((t) => t !== tech),
+    });
+  };
+
+  // Manejo de la galería de imágenes
+  const handleGalleryChange = (index: number, value: string) => {
+    const updated = [...formData.gallery_urls];
+    updated[index] = value;
+    setFormData({ ...formData, gallery_urls: updated });
+  };
+
+  const handleAddGalleryField = () => {
+    if (formData.gallery_urls.length < 8) {
+      setFormData({ ...formData, gallery_urls: [...formData.gallery_urls, ""] });
+    }
+  };
+
+  const handleRemoveGalleryField = (index: number) => {
+    const updated = formData.gallery_urls.filter((_, i) => i !== index);
+    setFormData({
+      ...formData,
+      gallery_urls: updated.length > 0 ? updated : [""],
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const success = await onSave(formData, editingProject?.id);
+    if (success) {
+      onClose();
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-8">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={onClose} />
+
+      {/* Modal Card */}
+      <div className="relative bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden animate-in zoom-in-95 duration-200">
+        
+        {/* Header */}
+        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/80 backdrop-blur-sm sticky top-0 z-20">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              <Sparkles size={22} />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-white">
+                {editingProject ? "Editar Proyecto" : "Publicar Nuevo Proyecto"}
+              </h2>
+              <p className="text-xs text-slate-400">
+                {editingProject
+                  ? "Actualiza la información técnica y recursos multimedia"
+                  : "Completa los datos del proyecto y agrega múltiples fotos o video"}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Scrollable Form Body */}
+        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1 text-slate-200">
+          
+          {/* Título y Categoría */}
+          <div className="grid md:grid-cols-2 gap-5">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <FileText size={14} className="text-sky-400" /> Título del Proyecto *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Ej. Configuración de Red MikroTik con VLANs"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <Tag size={14} className="text-sky-400" /> Categoría *
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  required
+                  list="category-options"
+                  placeholder="Selecciona o escribe una categoría"
+                  value={formData.category}
+                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+                />
+                <datalist id="category-options">
+                  {DEFAULT_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat} />
+                  ))}
+                </datalist>
+              </div>
+            </div>
+          </div>
+
+          {/* Descripción */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <FileText size={14} className="text-sky-400" /> Descripción Detallada *
+            </label>
+            <textarea
+              required
+              rows={3}
+              placeholder="Explica el problema que resolviste, la infraestructura o arquitectura implementada y los resultados obtenidos..."
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-none text-sm leading-relaxed"
+            />
+          </div>
+
+          {/* Stack Tecnológico (Chips dinámicos) */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <Layers size={14} className="text-sky-400" /> Tecnologías / Herramientas utilizadas
+            </label>
+            
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="Escribe una tecnología (ej. MikroTik, FastAPI, Docker) y presiona Enter"
+                value={techInput}
+                onChange={(e) => setTechInput(e.target.value)}
+                onKeyDown={handleKeyDownTech}
+                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+              />
+              <button
+                type="button"
+                onClick={handleAddTech}
+                className="bg-slate-800 hover:bg-sky-600 hover:text-white px-4 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center gap-1.5"
+              >
+                <Plus size={16} /> Añadir
+              </button>
+            </div>
+
+            {/* Chips de tecnologías seleccionadas */}
+            <div className="flex flex-wrap gap-2 pt-2 min-h-[36px]">
+              {formData.tech_used.map((tech) => (
+                <span
+                  key={tech}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-950/40 border border-sky-500/30 text-sky-300 rounded-lg text-xs font-medium"
+                >
+                  {tech}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveTech(tech)}
+                    className="hover:text-red-400 transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </span>
+              ))}
+              {formData.tech_used.length === 0 && (
+                <span className="text-xs text-slate-500 italic">
+                  Aún no has añadido tecnologías a este proyecto.
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Imagen Principal (Portada) */}
+          <div className="space-y-3 bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80">
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <Image size={14} className="text-sky-400" /> Imagen Principal (Portada)
+            </label>
+            <ImageUploader
+              value={formData.image_url}
+              onChange={(url) => setFormData({ ...formData, image_url: url })}
+              adminKey={adminKey || sessionStorage.getItem("danilo_admin_auth_key") || ""}
+              folder="projects"
+              placeholder="https://... o sube la portada del proyecto"
+              previewClassName="w-24 h-16"
+            />
+          </div>
+
+          {/* Galería Multimedia (3 a 4 imágenes) */}
+          <div className="space-y-3 bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <Eye size={14} className="text-sky-400" /> Galería de Fotos Adicionales (Antes/Después, Racks, Mantenimiento)
+              </label>
+              <button
+                type="button"
+                onClick={handleAddGalleryField}
+                className="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1"
+              >
+                <Plus size={14} /> Añadir foto
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {formData.gallery_urls.map((url, idx) => (
+                <div key={idx} className="flex gap-2 items-center">
+                  <div className="flex-1">
+                    <ImageUploader
+                      value={url}
+                      onChange={(newUrl) => handleGalleryChange(idx, newUrl)}
+                      adminKey={adminKey || sessionStorage.getItem("danilo_admin_auth_key") || ""}
+                      folder="projects"
+                      placeholder={`URL o subida de foto ${idx + 1}`}
+                      previewClassName="w-14 h-10"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveGalleryField(idx)}
+                    className="p-2 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors shrink-0"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Video y Enlaces */}
+          <div className="grid md:grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <Video size={14} className="text-sky-400" /> Video Demo (YouTube/Loom)
+              </label>
+              <input
+                type="text"
+                placeholder="https://youtube.com/watch?v=..."
+                value={formData.video_url}
+                onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <Github size={14} className="text-sky-400" /> Repositorio GitHub
+              </label>
+              <input
+                type="url"
+                placeholder="https://github.com/..."
+                value={formData.github_url}
+                onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <ExternalLink size={14} className="text-sky-400" /> Demo en Vivo / Enlace
+              </label>
+              <input
+                type="url"
+                placeholder="https://mi-proyecto.com"
+                value={formData.project_url}
+                onChange={(e) => setFormData({ ...formData, project_url: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+              />
+            </div>
+          </div>
+
+          {/* Footer del Modal */}
+          <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-3 sticky bottom-0 bg-slate-900/90 py-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition-all"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-8 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg shadow-sky-900/30 transition-all flex items-center gap-2 disabled:opacity-50"
+            >
+              {isSubmitting ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <CheckCircle2 size={18} />
+                  {editingProject ? "Guardar Cambios" : "Publicar Proyecto"}
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};

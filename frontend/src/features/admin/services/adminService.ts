@@ -1,0 +1,206 @@
+import apiClient from "../../../api/apiClient";
+import type {
+  Project,
+  Certificate,
+  Service,
+  ContactMessage,
+} from "../../portfolio/types/portafolio-type";
+import type { ProjectFormData } from "../types/admin.types";
+
+export const adminService = {
+  // Configuración del header con la clave de administrador
+  getAuthHeaders: (adminKey: string) => ({
+    headers: {
+      "X-Admin-Key": adminKey,
+    },
+  }),
+
+  // Verificar si la clave de administrador es válida en el servidor
+  verifyAdminKey: async (adminKey: string): Promise<boolean> => {
+    await apiClient.get("/portfolio/auth/verify", adminService.getAuthHeaders(adminKey));
+    return true;
+  },
+
+  // Crear un nuevo proyecto
+  createProject: async (data: ProjectFormData, adminKey: string): Promise<Project> => {
+    const payload = {
+      ...data,
+      gallery_urls: data.gallery_urls.filter((url) => url.trim() !== ""),
+      video_url: data.video_url.trim() || undefined,
+      project_url: data.project_url.trim() || undefined,
+      github_url: data.github_url.trim() || undefined,
+      image_url: data.image_url.trim() || undefined,
+    };
+    const response = await apiClient.post<Project>(
+      "/portfolio/projects",
+      payload,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  // Actualizar un proyecto existente
+  updateProject: async (
+    id: number,
+    data: Partial<ProjectFormData>,
+    adminKey: string
+  ): Promise<Project> => {
+    const payload = {
+      ...data,
+      gallery_urls: data.gallery_urls ? data.gallery_urls.filter((url) => url.trim() !== "") : undefined,
+      video_url: data.video_url?.trim() || undefined,
+      project_url: data.project_url?.trim() || undefined,
+      github_url: data.github_url?.trim() || undefined,
+      image_url: data.image_url?.trim() || undefined,
+    };
+    const response = await apiClient.put<Project>(
+      `/portfolio/projects/${id}`,
+      payload,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  // Eliminar un proyecto
+  deleteProject: async (id: number, adminKey: string): Promise<{ status: string; message: string }> => {
+    const response = await apiClient.delete<{ status: string; message: string }>(
+      `/portfolio/projects/${id}`,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  // Subir imagen al servidor (proyectos, certificados, perfil)
+  uploadImage: async (file: File, folder: string, adminKey: string): Promise<string> => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiClient.post<{ full_url: string; relative_url: string }>(
+      `/portfolio/upload/image?folder=${encodeURIComponent(folder)}`,
+      formData,
+      {
+        headers: {
+          "X-Admin-Key": adminKey,
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    return response.data.full_url;
+  },
+
+  // Certificados CRUD
+  createCertificate: async (
+    data: Omit<Certificate, "id" | "created_at">,
+    adminKey: string
+  ): Promise<Certificate> => {
+    const response = await apiClient.post<Certificate>(
+      "/portfolio/certificates",
+      data,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  updateCertificate: async (
+    id: number,
+    data: Partial<Omit<Certificate, "id" | "created_at">>,
+    adminKey: string
+  ): Promise<Certificate> => {
+    const response = await apiClient.put<Certificate>(
+      `/portfolio/certificates/${id}`,
+      data,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  deleteCertificate: async (id: number, adminKey: string): Promise<void> => {
+    await apiClient.delete(
+      `/portfolio/certificates/${id}`,
+      adminService.getAuthHeaders(adminKey)
+    );
+  },
+
+  // Servicios CRUD
+  createService: async (
+    data: Omit<Service, "id">,
+    adminKey: string
+  ): Promise<Service> => {
+    const response = await apiClient.post<Service>(
+      "/portfolio/services",
+      data,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  updateService: async (
+    id: number,
+    data: Partial<Omit<Service, "id">>,
+    adminKey: string
+  ): Promise<Service> => {
+    const response = await apiClient.put<Service>(
+      `/portfolio/services/${id}`,
+      data,
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  deleteService: async (id: number, adminKey: string): Promise<void> => {
+    await apiClient.delete(
+      `/portfolio/services/${id}`,
+      adminService.getAuthHeaders(adminKey)
+    );
+  },
+
+  // Mensajes de Contacto
+  getMessages: async (adminKey: string): Promise<ContactMessage[]> => {
+    const response = await apiClient.get<ContactMessage[]>(
+      "/portfolio/contact",
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
+  deleteMessage: async (id: number, adminKey: string): Promise<void> => {
+    await apiClient.delete(
+      `/portfolio/contact/${id}`,
+      adminService.getAuthHeaders(adminKey)
+    );
+  },
+
+  // Analíticas de Visitas (Hora Perú) con filtro por rango
+  getAnalyticsSummary: async (adminKey: string, period = "all") => {
+    const response = await apiClient.get<{
+      period: string;
+      total_visits: number;
+      today_visits_peru: number;
+      period_counts: {
+        all: number;
+        today: number;
+        yesterday: number;
+        last_week: number;
+        last_month: number;
+      };
+      top_section: string;
+      by_section: Record<string, number>;
+      by_device: Record<string, number>;
+      recent_visits: Array<{
+        id: number;
+        section: string;
+        path: string;
+        device: string;
+        visited_at_peru: string;
+      }>;
+      current_peru_time: string;
+    }>(`/portfolio/analytics/summary?period=${encodeURIComponent(period)}`, adminService.getAuthHeaders(adminKey));
+    return response.data;
+  },
+
+  clearAnalytics: async (adminKey: string): Promise<void> => {
+    await apiClient.delete(
+      "/portfolio/analytics/clear",
+      adminService.getAuthHeaders(adminKey)
+    );
+  },
+};

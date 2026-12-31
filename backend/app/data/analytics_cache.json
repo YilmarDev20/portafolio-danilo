@@ -1,0 +1,52 @@
+[
+  {
+    "id": 5,
+    "section": "cv",
+    "path": "/#contact",
+    "device": "Desktop",
+    "referrer": null,
+    "visited_at_peru": "30/12/2026 22:58:40",
+    "date_peru": "2026-12-30",
+    "created_at": "2026-12-30T22:58:40.132510-05:00"
+  },
+  {
+    "id": 4,
+    "section": "whatsapp",
+    "path": "/#contact",
+    "device": "Desktop",
+    "referrer": null,
+    "visited_at_peru": "30/12/2026 22:58:12",
+    "date_peru": "2026-12-30",
+    "created_at": "2026-12-30T22:58:12.429305-05:00"
+  },
+  {
+    "id": 3,
+    "section": "certificados",
+    "path": "/#contact",
+    "device": "Desktop",
+    "referrer": null,
+    "visited_at_peru": "30/12/2026 22:58:00",
+    "date_peru": "2026-12-30",
+    "created_at": "2026-12-30T22:58:00.170955-05:00"
+  },
+  {
+    "id": 2,
+    "section": "contacto",
+    "path": "/",
+    "device": "Desktop",
+    "referrer": null,
+    "visited_at_peru": "30/12/2026 22:54:55",
+    "date_peru": "2026-12-30",
+    "created_at": "2026-12-30T22:54:55.276072-05:00"
+  },
+  {
+    "id": 1,
+    "section": "experiencia",
+    "path": "/",
+    "device": "Desktop",
+    "referrer": null,
+    "visited_at_peru": "30/12/2026 22:54:54",
+    "date_peru": "2026-12-30",
+    "created_at": "2026-12-30T22:54:54.673426-05:00"
+  }
+]
