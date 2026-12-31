@@ -617,9 +617,9 @@ class PortfolioService:
             if response.data and len(response.data) > 0:
                 cloud_data = response.data[0]
                 merged = {**DEFAULT_PROFILE, **cached, **cloud_data}
-                # Preservar campos de presentación del caché si aún no existen en la tabla remota
-                for key in ("hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url", "show_email_in_cv"):
-                    if not cloud_data.get(key) and cached.get(key):
+                # Preservar campos nuevos del caché si aún no existen o están NULL en la tabla remota
+                for key in ("hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url", "show_email_in_cv", "impact_metrics"):
+                    if cloud_data.get(key) is None and key in cached and cached.get(key) is not None:
                         merged[key] = cached[key]
                 _save_cached_profile(merged)
                 return merged
