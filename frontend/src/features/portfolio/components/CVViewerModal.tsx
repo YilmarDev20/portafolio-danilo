@@ -123,6 +123,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
         experiences,
         educationList,
         certificates,
+        skillCategories,
         languagesList,
         competenciesList,
         cvTheme: digitalData?.cv_theme,
@@ -477,8 +478,8 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
             </section>
           )}
 
-          {/* 4. Competencias Técnicas */}
-          <section className="space-y-2.5 cv-section">
+          {/* 4. Competencias Técnicas (Prioriza Stack Técnico agrupado por categorías) */}
+          <section className="space-y-3 cv-section">
             <h2
               className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
               style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
@@ -487,25 +488,42 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
               <span>COMPETENCIAS TÉCNICAS</span>
             </h2>
 
-            <p className="text-xs sm:text-sm text-[#0F172A] leading-loose flex flex-wrap items-center gap-y-2">
-              {competenciesList.map((comp, idx) => (
-                <React.Fragment key={comp}>
-                  <span
-                    className="inline-block px-2.5 py-0.5 rounded-md font-medium cv-skill-pill"
-                    style={{
-                      backgroundColor: theme.softBgHex,
-                      color: theme.primaryHex,
-                      border: `1px solid ${theme.softBorderHex}`,
-                    }}
-                  >
-                    {comp}
-                  </span>
-                  {idx < competenciesList.length - 1 && (
-                    <span style={{ color: theme.accentHex }} className="px-1.5 font-bold">•</span>
-                  )}
-                </React.Fragment>
-              ))}
-            </p>
+            {skillCategories.some((c) => c.skills && c.skills.length > 0) ? (
+              <div className="space-y-2.5">
+                {skillCategories
+                  .filter((c) => c.skills && c.skills.length > 0)
+                  .map((cat) => (
+                    <div key={cat.title} className="space-y-1 cv-item">
+                      <p className="text-xs sm:text-sm font-bold" style={{ color: theme.primaryHex }}>
+                        {cat.title}:
+                      </p>
+                      <p className="text-xs sm:text-sm text-[#0F172A] leading-relaxed">
+                        {cat.skills.join(" • ")}
+                      </p>
+                    </div>
+                  ))}
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-[#0F172A] leading-loose flex flex-wrap items-center gap-y-2">
+                {competenciesList.map((comp, idx) => (
+                  <React.Fragment key={comp}>
+                    <span
+                      className="inline-block px-2.5 py-0.5 rounded-md font-medium cv-skill-pill"
+                      style={{
+                        backgroundColor: theme.softBgHex,
+                        color: theme.primaryHex,
+                        border: `1px solid ${theme.softBorderHex}`,
+                      }}
+                    >
+                      {comp}
+                    </span>
+                    {idx < competenciesList.length - 1 && (
+                      <span style={{ color: theme.accentHex }} className="px-1.5 font-bold">•</span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </p>
+            )}
           </section>
 
           {/* 5. Idiomas */}

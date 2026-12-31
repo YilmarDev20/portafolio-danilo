@@ -5,12 +5,18 @@ import type { CVLanguage, CVEducation, CVThemeKey } from "../types/cv.types";
 import type { Certificate } from "../types/portafolio-type";
 import { getCVTheme } from "./cvThemes";
 
+export interface AtsSkillCategory {
+  title: string;
+  skills: string[];
+}
+
 export interface AtsPdfInput {
   profile: Profile;
   summary: string;
   experiences: ExperienceItem[];
   educationList: CVEducation[];
   certificates?: Certificate[];
+  skillCategories?: AtsSkillCategory[];
   languagesList: CVLanguage[];
   competenciesList: string[];
   cvTheme?: CVThemeKey;
@@ -27,6 +33,7 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     experiences,
     educationList,
     certificates = [],
+    skillCategories = [],
     languagesList,
     competenciesList,
     cvTheme = "navy",
@@ -456,8 +463,36 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     }
   }
 
-  // 4. COMPETENCIAS TÉCNICAS
-  if (competenciesList.length > 0) {
+  // 4. COMPETENCIAS TÉCNICAS (Agrupadas por categoría desde Stack Técnico si existen)
+  const nonEmptyCategories = skillCategories.filter(
+    (c) => c.skills && c.skills.length > 0
+  );
+  if (nonEmptyCategories.length > 0) {
+    addSectionHeader("COMPETENCIAS TÉCNICAS", "skills");
+    for (const cat of nonEmptyCategories) {
+      ensureSpace(12);
+      writeWrappedText(
+        `${cat.title}:`,
+        marginX,
+        contentWidth,
+        9.4,
+        4.6,
+        theme.primaryRgb,
+        "bold"
+      );
+      writeWrappedText(
+        cat.skills.join(" • "),
+        marginX + 2,
+        contentWidth - 2,
+        9.1,
+        4.6,
+        [15, 23, 42],
+        "normal"
+      );
+      y += 2;
+    }
+    y += 1.5;
+  } else if (competenciesList.length > 0) {
     addSectionHeader("COMPETENCIAS TÉCNICAS", "skills");
     pdf.setFont("helvetica", "normal");
     pdf.setFontSize(9);

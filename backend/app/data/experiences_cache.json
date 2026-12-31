@@ -7,13 +7,19 @@
     "location": "Pisco, Perú",
     "type": "work",
     "achievements": [
-      "Instalación, alineación y configuración de antenas inalámbricas, routers (nivel básico en MikroTik) y repetidores para enlaces de acceso a internet.",
+      "Instalación, alineación y configuración de antenas inalámbricas (Ubiquiti, Mimosa), routers (MikroTik, TP-Link) y repetidores para enlaces de acceso a internet.",
       "Tendido, ponchado y certificación básica de cableado estructurado para redes locales (LAN) y estaciones de trabajo.",
       "Diagnóstico y resolución de incidentes de conectividad inalámbrica: mitigación de ruido e interferencia mediante cambio de canales y ajuste de ancho de banda (20/40 MHz).",
       "Mantenimiento preventivo, monitoreo de estabilidad de enlaces y pruebas de rendimiento para reducir caídas de servicio."
     ],
     "skills": [
-      "Mikrotik"
+      "MikroTik (WinBox)",
+      "Ubiquiti",
+      "Mimosa",
+      "TP-Link,",
+      "Redes LAN/WLAN",
+      "Cableado Estructurado Cat6",
+      "TCP/IP"
     ],
     "created_at": "2026-12-31T14:15:35.203455+00:00"
   },
@@ -30,13 +36,20 @@
       "Mantenimiento, reparación y configuración de impresoras multifuncionales (Epson, Canon y HP), incluyendo reseteo de contadores de tinta y solución de atascos o errores de impresión.",
       "Formateo, instalación de sistemas operativos, controladores y aplicativos solicitados por el usuario, brindando capacitación y guía paso a paso para el uso óptimo del equipo."
     ],
-    "skills": [],
+    "skills": [
+      "Windows 10/11",
+      "Diagnóstico de Hardware",
+      "Mantenimiento de Laptops y PC",
+      "Impresoras Epson/Canon/",
+      "Repotenciación SSD",
+      "Soporte Técnico Presencial"
+    ],
     "created_at": "2026-12-31T14:22:23.81713+00:00"
   },
   {
     "id": 6,
-    "period": "2026 - Presente",
-    "role": "Analista de Mesa de Ayuda (Help Desk N1)",
+    "period": "Ago.2026 - Presente",
+    "role": "ANALISTA DE MESA DE AYUDA (HELP DESK N1)",
     "organization": "Tivit Latam – XMS (Proyecto AXA Colpatria)",
     "location": "Remoto (Perú – Colombia)",
     "type": "work",
@@ -46,7 +59,17 @@
       "Soporte y aprovisionamiento de autenticación multifactor (MFA / tokens RSA SecurID) en dispositivos móviles Android e iOS, así como diagnóstico de conectividad VPN, intranet corporativa y entornos virtualizados Citrix (cliente local y acceso web).",
       "Configuración y reparación de suites Microsoft Office / M365, instalación de aplicativos corporativos mediante gestión de excepciones de hardening (elevación controlada de privilegios) y registro, seguimiento y escalamiento de tickets bajo estándares ITSM en Aranda Service Desk."
     ],
-    "skills": [],
+    "skills": [
+      "Active Directory",
+      "IBM AS/400",
+      "Citrix Workspace/Reiceber",
+      "Aranda Service Desk",
+      "VPN",
+      "RSA SecurID (MFA)",
+      "Microsoft 365",
+      "Microsoft Teams",
+      "Xcally"
+    ],
     "created_at": "2026-12-31T14:31:06.345884+00:00"
   }
 ]
