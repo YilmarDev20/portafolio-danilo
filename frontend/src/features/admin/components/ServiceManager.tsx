@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Wrench, Plus, Edit, Trash2, X, Loader2 } from "lucide-react";
+import { Wrench, Plus, Edit, Trash2, X, Loader2, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 import type { Service } from "../../portfolio/types/portafolio-type";
 import { portfolioService } from "../../portfolio/services/portfolioService";
@@ -100,6 +100,25 @@ export const ServiceManager: React.FC<ServiceManagerProps> = ({ adminKey }) => {
       toast.success("Servicio eliminado.");
     } catch {
       toast.error("Error al eliminar el servicio.");
+    }
+  };
+
+  const handleReorder = async (index: number, direction: -1 | 1) => {
+    if (!adminKey) return;
+    const target = index + direction;
+    if (target < 0 || target >= services.length) return;
+    const next = [...services];
+    [next[index], next[target]] = [next[target], next[index]];
+    setServices(next);
+    try {
+      const reordered = await adminService.reorderServices(
+        next.map((s) => s.id),
+        adminKey
+      );
+      setServices(reordered);
+      toast.success("Orden actualizado.");
+    } catch {
+      toast.error("No se pudo guardar el orden.");
     }
   };
 
@@ -210,7 +229,7 @@ export const ServiceManager: React.FC<ServiceManagerProps> = ({ adminKey }) => {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {services.map((service) => (
+          {services.map((service, index) => (
             <div
               key={service.id}
               className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4"
@@ -223,21 +242,43 @@ export const ServiceManager: React.FC<ServiceManagerProps> = ({ adminKey }) => {
                 <p className="text-xs text-slate-400 leading-relaxed">{service.description}</p>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-800/80">
-                <button
-                  onClick={() => openEdit(service)}
-                  className="p-1.5 text-slate-400 hover:text-sky-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-                  title="Editar"
-                >
-                  <Edit size={15} />
-                </button>
-                <button
-                  onClick={() => handleDelete(service.id)}
-                  className="p-1.5 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-                  title="Eliminar"
-                >
-                  <Trash2 size={15} />
-                </button>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() => handleReorder(index, -1)}
+                    className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded-lg hover:bg-slate-800 cursor-pointer"
+                    title="Mover antes"
+                  >
+                    <ArrowUp size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === services.length - 1}
+                    onClick={() => handleReorder(index, 1)}
+                    className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded-lg hover:bg-slate-800 cursor-pointer"
+                    title="Mover después"
+                  >
+                    <ArrowDown size={14} />
+                  </button>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => openEdit(service)}
+                    className="p-1.5 text-slate-400 hover:text-sky-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Editar"
+                  >
+                    <Edit size={15} />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(service.id)}
+                    className="p-1.5 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Eliminar"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

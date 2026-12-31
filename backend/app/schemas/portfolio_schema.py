@@ -74,6 +74,8 @@ class CertificateSchema(BaseModel):
     image_url: Optional[str] = None
     credential_id: Optional[str] = None
     category: str = "TI"
+    show_in_cv: bool = True
+    sort_order: Optional[int] = 0
 
     class Config:
         from_attributes = True
@@ -86,6 +88,8 @@ class CertificateUpdateSchema(BaseModel):
     image_url: Optional[str] = None
     credential_id: Optional[str] = None
     category: Optional[str] = None
+    show_in_cv: Optional[bool] = None
+    sort_order: Optional[int] = None
 
     class Config:
         from_attributes = True
@@ -102,6 +106,7 @@ class ProfileSchema(BaseModel):
     github_url: Optional[str] = "https://github.com"
     portfolio_url: Optional[str] = None
     email: Optional[str] = "contacto@danilomendoza.dev"
+    show_email_in_cv: bool = True
     location: Optional[str] = "Pisco, Perú"
     is_available: bool = True
     availability_text: Optional[str] = "Disponible para contratación & auditoría de TI"
@@ -124,6 +129,7 @@ class ProfileUpdateSchema(BaseModel):
     github_url: Optional[str] = None
     portfolio_url: Optional[str] = None
     email: Optional[str] = None
+    show_email_in_cv: Optional[bool] = None
     location: Optional[str] = None
     is_available: Optional[bool] = None
     availability_text: Optional[str] = None

@@ -123,6 +123,22 @@ export const useAdminProjects = () => {
     }
   };
 
+  const reorderProjects = async (orderedIds: number[]): Promise<boolean> => {
+    if (!adminKey) {
+      toast.error("Debes iniciar sesión con tu clave de administrador.");
+      return false;
+    }
+    try {
+      const reordered = await adminService.reorderProjects(orderedIds, adminKey);
+      setProjects(reordered);
+      toast.success("Orden de proyectos actualizado.");
+      return true;
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || "No se pudo reordenar proyectos.");
+      return false;
+    }
+  };
+
   // Filtrado dinámico
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
@@ -173,6 +189,7 @@ export const useAdminProjects = () => {
     createProject,
     updateProject,
     deleteProject,
+    reorderProjects,
     refreshProjects: fetchProjects,
   };
 };

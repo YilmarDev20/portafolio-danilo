@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   RefreshCw,
   Menu,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { useAdminProjects } from "./hooks/useAdminProjects";
 import { useProfile } from "../profile/hooks/useProfile";
@@ -63,6 +65,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
     createProject,
     updateProject,
     deleteProject,
+    reorderProjects,
     refreshProjects,
   } = useAdminProjects();
 
@@ -313,7 +316,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
                 </div>
               ) : (
                 <div className="grid md:grid-cols-2 gap-6">
-                  {projects.map((project) => (
+                  {projects.map((project, index) => (
                     <div
                       key={project.id}
                       className="bg-slate-900/30 border border-slate-800/80 rounded-3xl overflow-hidden hover:border-slate-700/80 transition-all flex flex-col group"
@@ -402,7 +405,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
                             )}
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={index === 0 || searchTerm !== "" || selectedCategory !== "TODOS"}
+                              onClick={() => {
+                                const ids = rawProjects.map((p) => p.id);
+                                if (index > 0) {
+                                  const next = [...ids];
+                                  [next[index - 1], next[index]] = [next[index], next[index - 1]];
+                                  reorderProjects(next);
+                                }
+                              }}
+                              className="p-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 rounded-lg transition-all cursor-pointer"
+                              title="Mostrar antes"
+                            >
+                              <ArrowUp size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={index === rawProjects.length - 1 || searchTerm !== "" || selectedCategory !== "TODOS"}
+                              onClick={() => {
+                                const ids = rawProjects.map((p) => p.id);
+                                if (index < rawProjects.length - 1) {
+                                  const next = [...ids];
+                                  [next[index], next[index + 1]] = [next[index + 1], next[index]];
+                                  reorderProjects(next);
+                                }
+                              }}
+                              className="p-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300 rounded-lg transition-all cursor-pointer"
+                              title="Mostrar después"
+                            >
+                              <ArrowDown size={13} />
+                            </button>
                             <button
                               onClick={() => handleOpenEdit(project)}
                               className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl text-xs font-semibold transition-all cursor-pointer"

@@ -23,8 +23,8 @@ export interface AtsPdfInput {
 }
 
 /**
- * Genera un PDF 100% compatible con sistemas ATS usando texto vectorial nativo,
- * flujo lineal de una columna, espaciado aireado, paleta configurable y marca tech sutil.
+ * Genera un único PDF 100% ATS limpio (fondo blanco puro, 1 columna lineal,
+ * aprovechamiento óptimo de toda la hoja y texto vectorial nativo).
  */
 export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
   const {
@@ -49,33 +49,23 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
 
   const pageWidth = 210;
   const pageHeight = 297;
-  const marginX = 16;
-  const marginTop = 18;
-  const marginBottom = 16;
-  const contentWidth = pageWidth - marginX * 2;
+  const marginX = 11;
+  const marginTop = 10;
+  const marginBottom = 9;
+  const contentWidth = pageWidth - marginX * 2; // 188mm útiles
   let y = marginTop;
 
-  // Marca de fondo tech sutil en toda la hoja (matriz de micro-puntos igual que la vista previa)
-  // Es puro gráfico vectorial en tono muy tenue para no afectar el contraste ni el texto ATS.
-  const drawTechWatermark = () => {
-    pdf.setFillColor(...theme.watermarkRgb);
-    for (let gx = 8; gx <= pageWidth - 8; gx += 7) {
-      for (let gy = 8; gy <= pageHeight - 8; gy += 7) {
-        pdf.circle(gx, gy, 0.25, "F");
-      }
-    }
-
-    // Barra superior ejecutiva
+  const drawTopAccentBar = () => {
     pdf.setFillColor(...theme.primaryRgb);
-    pdf.rect(0, 0, pageWidth, 3, "F");
+    pdf.rect(0, 0, pageWidth, 2.5, "F");
   };
 
-  drawTechWatermark();
+  drawTopAccentBar();
 
   const ensureSpace = (neededMm: number) => {
     if (y + neededMm > pageHeight - marginBottom) {
       pdf.addPage();
-      drawTechWatermark();
+      drawTopAccentBar();
       y = marginTop;
     }
   };
@@ -95,7 +85,7 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     pdf.setTextColor(color[0], color[1], color[2]);
     const lines = pdf.splitTextToSize(text.trim(), maxWidth) as string[];
     for (const line of lines) {
-      ensureSpace(lineHeight + 2);
+      ensureSpace(lineHeight + 1.5);
       pdf.text(line, x, y);
       y += lineHeight;
     }
@@ -107,56 +97,30 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     baselineY: number
   ) => {
     pdf.setDrawColor(...theme.accentRgb);
-    pdf.setLineWidth(0.35);
-    const top = baselineY - 3.1;
-    if (iconType === "exp") {
-      pdf.rect(x, top + 0.8, 3.4, 2.3, "S");
-      pdf.rect(x + 1.0, top + 0.2, 1.4, 0.6, "S");
-    } else if (iconType === "edu") {
-      pdf.line(x, top + 1.4, x + 1.7, top + 0.4);
-      pdf.line(x + 1.7, top + 0.4, x + 3.4, top + 1.4);
-      pdf.line(x + 3.4, top + 1.4, x + 1.7, top + 2.4);
-      pdf.line(x + 1.7, top + 2.4, x, top + 1.4);
-      pdf.line(x + 0.7, top + 2.0, x + 0.7, top + 3.0);
-      pdf.line(x + 2.7, top + 2.0, x + 2.7, top + 3.0);
-    } else if (iconType === "cert") {
-      pdf.circle(x + 1.7, top + 1.2, 1.1, "S");
-      pdf.line(x + 1.1, top + 2.2, x + 0.8, top + 3.3);
-      pdf.line(x + 2.3, top + 2.2, x + 2.6, top + 3.3);
-    } else if (iconType === "skills") {
-      pdf.rect(x + 0.2, top + 0.3, 3.0, 0.8, "S");
-      pdf.rect(x + 0.2, top + 1.5, 3.0, 0.8, "S");
-      pdf.rect(x + 0.2, top + 2.7, 3.0, 0.6, "S");
-    } else {
-      pdf.circle(x + 1.7, top + 1.7, 1.6, "S");
-      pdf.line(x + 0.2, top + 1.7, x + 3.2, top + 1.7);
-      pdf.line(x + 1.7, top + 0.1, x + 1.7, top + 3.3);
-    }
-  };
-
-  const drawContactIcon = (
-    type: "pin" | "phone" | "mail" | "globe",
-    x: number,
-    baselineY: number
-  ) => {
-    pdf.setDrawColor(...theme.accentRgb);
     pdf.setLineWidth(0.32);
-    const top = baselineY - 2.6;
-    if (type === "pin") {
-      pdf.circle(x + 1.3, top + 1.0, 0.9, "S");
-      pdf.line(x + 0.5, top + 1.5, x + 1.3, top + 2.8);
-      pdf.line(x + 2.1, top + 1.5, x + 1.3, top + 2.8);
-    } else if (type === "phone") {
-      pdf.rect(x + 0.4, top + 0.2, 1.8, 2.6, "S");
-      pdf.line(x + 1.0, top + 2.3, x + 1.6, top + 2.3);
-    } else if (type === "mail") {
-      pdf.rect(x + 0.1, top + 0.4, 2.6, 2.0, "S");
-      pdf.line(x + 0.1, top + 0.4, x + 1.4, top + 1.5);
-      pdf.line(x + 2.7, top + 0.4, x + 1.4, top + 1.5);
+    const top = baselineY - 2.9;
+    if (iconType === "exp") {
+      pdf.rect(x, top + 0.7, 3.2, 2.2, "S");
+      pdf.rect(x + 0.9, top + 0.2, 1.4, 0.5, "S");
+    } else if (iconType === "edu") {
+      pdf.line(x, top + 1.3, x + 1.6, top + 0.4);
+      pdf.line(x + 1.6, top + 0.4, x + 3.2, top + 1.3);
+      pdf.line(x + 3.2, top + 1.3, x + 1.6, top + 2.2);
+      pdf.line(x + 1.6, top + 2.2, x, top + 1.3);
+      pdf.line(x + 0.6, top + 1.9, x + 0.6, top + 2.8);
+      pdf.line(x + 2.6, top + 1.9, x + 2.6, top + 2.8);
+    } else if (iconType === "cert") {
+      pdf.circle(x + 1.6, top + 1.1, 1.0, "S");
+      pdf.line(x + 1.0, top + 2.0, x + 0.8, top + 3.0);
+      pdf.line(x + 2.2, top + 2.0, x + 2.4, top + 3.0);
+    } else if (iconType === "skills") {
+      pdf.rect(x + 0.2, top + 0.3, 2.8, 0.7, "S");
+      pdf.rect(x + 0.2, top + 1.4, 2.8, 0.7, "S");
+      pdf.rect(x + 0.2, top + 2.5, 2.8, 0.6, "S");
     } else {
-      pdf.circle(x + 1.4, top + 1.4, 1.3, "S");
-      pdf.line(x + 0.1, top + 1.4, x + 2.7, top + 1.4);
-      pdf.line(x + 1.4, top + 0.1, x + 1.4, top + 2.7);
+      pdf.circle(x + 1.6, top + 1.6, 1.5, "S");
+      pdf.line(x + 0.1, top + 1.6, x + 3.1, top + 1.6);
+      pdf.line(x + 1.6, top + 0.1, x + 1.6, top + 3.1);
     }
   };
 
@@ -164,369 +128,198 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     title: string,
     iconType: "exp" | "edu" | "cert" | "skills" | "lang"
   ) => {
-    ensureSpace(24);
-    y += 4.5;
+    ensureSpace(12);
+    y += 2.0;
     pdf.setFillColor(...theme.accentRgb);
-    pdf.rect(marginX, y - 3.6, 1.4, 4.4, "F");
-    drawSectionIcon(iconType, marginX + 3.0, y);
+    pdf.rect(marginX, y - 3.2, 1.3, 3.8, "F");
+    drawSectionIcon(iconType, marginX + 2.7, y);
 
     pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(10.5);
+    pdf.setFontSize(9.4);
     pdf.setTextColor(...theme.primaryRgb);
-    pdf.text(title.toUpperCase(), marginX + 8.0, y);
-    y += 2.4;
-    pdf.setDrawColor(203, 213, 225); // #cbd5e1
-    pdf.setLineWidth(0.4);
+    pdf.text(title.toUpperCase(), marginX + 7.4, y);
+    y += 1.6;
+    pdf.setDrawColor(203, 213, 225);
+    pdf.setLineWidth(0.35);
     pdf.line(marginX, y, pageWidth - marginX, y);
-    y += 6;
+    y += 3.8;
   };
 
-  // 1. ENCABEZADO DEL CANDIDATO EN TARJETA EJECUTIVA
+  // 1. CABECERA LIMPIA (1 sola columna lineal aprovechando toda la hoja)
   const fullName = profile.full_name || "Danilo Mendoza";
   const headline =
     profile.headline || "Ingeniero de Sistemas en formación & Especialista TI";
   const location = profile.location || "Pisco, Perú";
   const email = profile.email || "contacto@danilomendoza.dev";
-  const phone = profile.whatsapp_number
-    ? `+${profile.whatsapp_number}`
-    : "+51 900 000 000";
+  const showEmailInCv = profile.show_email_in_cv !== false;
+  const rawPhone = (profile.whatsapp_number || "51900000000").trim();
+  const phone = rawPhone.startsWith("+") ? rawPhone : `+${rawPhone}`;
 
-  const contactItems: Array<{ icon?: "pin" | "phone" | "mail"; text: string }> = [
-    { icon: "pin", text: location },
-    { icon: "phone", text: phone },
-    { icon: "mail", text: email },
-  ];
+  const contactParts = [location, phone];
+  if (showEmailInCv && email) {
+    contactParts.push(email);
+  }
   if (profile.linkedin_url && profile.linkedin_url.trim()) {
-    contactItems.push({ text: `LinkedIn: ${profile.linkedin_url.trim()}` });
+    contactParts.push(`LinkedIn: ${profile.linkedin_url.trim()}`);
   }
   if (profile.github_url && profile.github_url.trim()) {
-    contactItems.push({ text: `GitHub: ${profile.github_url.trim()}` });
+    contactParts.push(`GitHub: ${profile.github_url.trim()}`);
   }
+  const contactStr = contactParts.join(" | ");
   const portfolioUrl = (profile.portfolio_url || "").trim();
 
-  const innerX = marginX + 5;
-  const innerWidth = contentWidth - 10;
+  writeWrappedText(fullName, marginX, contentWidth, 15.5, 5.4, theme.primaryRgb, "bold");
+  writeWrappedText(headline, marginX, contentWidth, 9.4, 4.1, theme.accentRgb, "bold");
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(19);
-  const nameLines = pdf.splitTextToSize(fullName, innerWidth) as string[];
+  y += 0.4;
+  writeWrappedText(contactStr, marginX, contentWidth, 8.2, 3.7, [51, 65, 85], "normal");
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10.5);
-  const headlineLines = pdf.splitTextToSize(headline, innerWidth) as string[];
+  if (portfolioUrl) {
+    writeWrappedText(
+      `Portafolio Web: ${portfolioUrl}`,
+      marginX,
+      contentWidth,
+      8.4,
+      3.8,
+      theme.primaryRgb,
+      "bold"
+    );
+  }
 
-  // Calcular líneas de contacto con iconos vectoriales
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  const contactMaxX = innerX + innerWidth - 3.5;
-  const contactRenderRows: Array<Array<{ icon?: "pin" | "phone" | "mail"; text: string; isSep?: boolean }>> = [[]];
-  let simX = innerX + 3.5;
-  contactItems.forEach((item, idx) => {
-    const iconW = item.icon ? 3.8 : 0;
-    const itemW = iconW + pdf.getTextWidth(item.text);
-    const sepW = idx < contactItems.length - 1 ? pdf.getTextWidth(" | ") : 0;
-    if (simX + itemW > contactMaxX && contactRenderRows[contactRenderRows.length - 1].length > 0) {
-      contactRenderRows.push([]);
-      simX = innerX + 3.5;
-    }
-    contactRenderRows[contactRenderRows.length - 1].push({ icon: item.icon, text: item.text });
-    simX += itemW;
-    if (idx < contactItems.length - 1) {
-      contactRenderRows[contactRenderRows.length - 1].push({ text: " | ", isSep: true });
-      simX += sepW;
-    }
-  });
-  const contactBoxHeight = contactRenderRows.length * 4.6 + 3.8;
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(9.2);
-  const portfolioLines = portfolioUrl
-    ? (pdf.splitTextToSize(`Portafolio Web: ${portfolioUrl}`, innerWidth - 12) as string[])
-    : [];
-  const portfolioBoxHeight =
-    portfolioLines.length > 0 ? portfolioLines.length * 4.5 + 3.8 : 0;
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
-  const summaryLines =
-    summary && summary.trim()
-      ? (pdf.splitTextToSize(summary.trim(), innerWidth) as string[])
-      : [];
-
-  const padTop = 6;
-  const padBottom = 5;
-  const nameH = nameLines.length * 6.8;
-  const headlineH = headlineLines.length * 5.2;
-  const portfolioGap = portfolioBoxHeight > 0 ? portfolioBoxHeight + 3.2 : 0;
-  const summaryH = summaryLines.length > 0 ? summaryLines.length * 4.6 + 4.5 : 0;
-  const cardTopY = y - 4;
-  const headerCardHeight =
-    padTop + nameH + 1.5 + headlineH + 2.5 + contactBoxHeight + portfolioGap + summaryH + padBottom;
-
-  pdf.setFillColor(248, 250, 252); // #F8FAFC
-  pdf.setDrawColor(226, 232, 240); // #E2E8F0
-  pdf.setLineWidth(0.35);
-  pdf.roundedRect(marginX, cardTopY, contentWidth, headerCardHeight, 2.2, 2.2, "FD");
-
+  y += 0.8;
   pdf.setDrawColor(...theme.primaryRgb);
-  pdf.setLineWidth(0.65);
-  pdf.line(
-    marginX,
-    cardTopY + headerCardHeight,
-    marginX + contentWidth,
-    cardTopY + headerCardHeight
-  );
+  pdf.setLineWidth(0.5);
+  pdf.line(marginX, y, pageWidth - marginX, y);
+  y += 3.5;
 
-  let cursorY = cardTopY + padTop + 3.5;
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(19);
-  pdf.setTextColor(...theme.primaryRgb);
-  for (const line of nameLines) {
-    pdf.text(line, innerX, cursorY);
-    cursorY += 6.8;
+  if (summary && summary.trim()) {
+    writeWrappedText(summary, marginX, contentWidth, 8.3, 3.7, [15, 23, 42], "normal");
+    y += 1.0;
   }
 
-  cursorY += 0.5;
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10.5);
-  pdf.setTextColor(...theme.accentRgb);
-  for (const line of headlineLines) {
-    pdf.text(line, innerX, cursorY);
-    cursorY += 5.2;
-  }
-
-  cursorY += 2.0;
-  const contactTopY = cursorY;
-  pdf.setFillColor(...theme.softBgRgb);
-  pdf.setDrawColor(...theme.softBorderRgb);
-  pdf.setLineWidth(0.3);
-  pdf.roundedRect(innerX, contactTopY, innerWidth, contactBoxHeight, 1.5, 1.5, "FD");
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  let textY = contactTopY + 5.1;
-  for (const row of contactRenderRows) {
-    let rowX = innerX + 3.5;
-    for (const seg of row) {
-      if (seg.icon) {
-        drawContactIcon(seg.icon, rowX, textY);
-        rowX += 3.8;
-      }
-      pdf.setTextColor(...(seg.isSep ? theme.accentRgb : theme.primaryRgb));
-      pdf.text(seg.text, rowX, textY);
-      rowX += pdf.getTextWidth(seg.text);
-    }
-    textY += 4.6;
-  }
-  cursorY = contactTopY + contactBoxHeight + 3.0;
-
-  if (portfolioLines.length > 0) {
-    const portTopY = cursorY;
-    pdf.setFillColor(...theme.highlightBgRgb);
-    pdf.setDrawColor(...theme.highlightBorderRgb);
-    pdf.setLineWidth(0.35);
-    pdf.roundedRect(innerX, portTopY, innerWidth, portfolioBoxHeight, 1.5, 1.5, "FD");
-    drawContactIcon("globe", innerX + 3.5, portTopY + 5.2);
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(9.2);
-    pdf.setTextColor(...theme.primaryRgb);
-    let portTextY = portTopY + 5.2;
-    for (const line of portfolioLines) {
-      pdf.text(line, innerX + 8.0, portTextY);
-      portTextY += 4.5;
-    }
-    cursorY = portTopY + portfolioBoxHeight + 5.8;
-  } else {
-    cursorY += 2.8;
-  }
-
-  if (summaryLines.length > 0) {
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9.5);
-    pdf.setTextColor(15, 23, 42);
-    for (const line of summaryLines) {
-      pdf.text(line, innerX, cursorY);
-      cursorY += 4.6;
-    }
-  }
-
-  y = cardTopY + headerCardHeight + 7;
-
-  // 2. EXPERIENCIA (con mayor aire y legibilidad entre puestos y viñetas)
+  // 2. EXPERIENCIA
   if (experiences.length > 0) {
     addSectionHeader("EXPERIENCIA", "exp");
 
     for (const item of experiences) {
-      ensureSpace(20);
+      ensureSpace(12);
       const startPage = pdf.getNumberOfPages();
-      const startY = y - 3;
+      const startY = y - 2.4;
 
-      writeWrappedText(item.role, marginX + 4, contentWidth - 4, 10.5, 5.2, [15, 23, 42], "bold");
+      writeWrappedText(item.role, marginX + 3.0, contentWidth - 3.0, 9.2, 4.0, [15, 23, 42], "bold");
       const metaLine = `${item.organization} | ${item.period}${
         item.location ? ` | ${item.location}` : ""
       }`;
-      writeWrappedText(metaLine, marginX + 4, contentWidth - 4, 9, 4.8, theme.accentRgb, "bold");
+      writeWrappedText(metaLine, marginX + 3.0, contentWidth - 3.0, 8.1, 3.6, theme.accentRgb, "bold");
 
       if (item.achievements && item.achievements.length > 0) {
-        y += 1.2;
+        y += 0.4;
         for (const ach of item.achievements) {
           writeWrappedText(
             `• ${ach}`,
-            marginX + 6,
-            contentWidth - 6,
-            9.2,
-            4.6,
+            marginX + 4.5,
+            contentWidth - 4.5,
+            8.1,
+            3.6,
             [15, 23, 42],
             "normal"
           );
-          y += 0.7;
+          y += 0.15;
         }
       }
 
       if (item.skills && item.skills.length > 0) {
-        y += 0.5;
+        y += 0.2;
         writeWrappedText(
           `Tecnologías: ${item.skills.join(" • ")}`,
-          marginX + 4,
-          contentWidth - 4,
-          8.8,
-          4.4,
+          marginX + 3.0,
+          contentWidth - 3.0,
+          7.9,
+          3.5,
           theme.primaryRgb,
           "bold"
         );
       }
 
-      if (pdf.getNumberOfPages() === startPage && y - 1.5 > startY) {
+      if (pdf.getNumberOfPages() === startPage && y - 1.0 > startY) {
         pdf.setDrawColor(...theme.guideRgb);
-        pdf.setLineWidth(0.7);
-        pdf.line(marginX + 0.5, startY, marginX + 0.5, y - 1.5);
+        pdf.setLineWidth(0.55);
+        pdf.line(marginX + 0.4, startY, marginX + 0.4, y - 1.0);
       }
 
-      y += 4.5;
+      y += 1.8;
     }
   }
 
-  // 3. EDUCACIÓN
+  // 3. EDUCACIÓN (Compacto en 1 sola línea por registro para aprovechar la hoja)
   if (educationList.length > 0) {
     addSectionHeader("EDUCACIÓN", "edu");
 
     for (const edu of educationList) {
-      ensureSpace(15);
-      const startPage = pdf.getNumberOfPages();
-      const startY = y - 3;
-
-      writeWrappedText(edu.degree, marginX + 4, contentWidth - 4, 10.2, 5.0, [15, 23, 42], "bold");
-      const eduMeta = `${edu.institution} | ${edu.period}${
+      ensureSpace(6);
+      const eduLine = `• ${edu.degree} | ${edu.institution} | ${edu.period}${
         edu.location ? ` | ${edu.location}` : ""
       }`;
-      writeWrappedText(eduMeta, marginX + 4, contentWidth - 4, 9, 4.6, [51, 65, 85], "normal");
-
-      if (pdf.getNumberOfPages() === startPage && y - 1.5 > startY) {
-        pdf.setDrawColor(...theme.guideRgb);
-        pdf.setLineWidth(0.7);
-        pdf.line(marginX + 0.5, startY, marginX + 0.5, y - 1.5);
-      }
-      y += 3.5;
+      writeWrappedText(eduLine, marginX + 1, contentWidth - 1, 8.2, 3.8, [15, 23, 42], "normal");
+      y += 0.3;
     }
+    y += 0.8;
   }
 
-  // 3B. CERTIFICACIONES
-  if (certificates.length > 0) {
+  // 3B. CERTIFICACIONES (Compacto en 1 sola línea por registro, solo activados para CV)
+  const cvCerts = certificates.filter((c) => c.show_in_cv !== false);
+  if (cvCerts.length > 0) {
     addSectionHeader("CERTIFICACIONES", "cert");
 
-    for (const cert of certificates) {
-      ensureSpace(13);
-      const startPage = pdf.getNumberOfPages();
-      const startY = y - 3;
-
-      writeWrappedText(cert.title, marginX + 4, contentWidth - 4, 10, 4.8, [15, 23, 42], "bold");
-      const certParts = [cert.issuer];
+    for (const cert of cvCerts) {
+      ensureSpace(5.5);
+      const certParts = [cert.title, cert.issuer];
       if (cert.issue_date) certParts.push(cert.issue_date.slice(0, 10));
       if (cert.credential_id) certParts.push(`ID: ${cert.credential_id}`);
       writeWrappedText(
-        certParts.join(" | "),
-        marginX + 4,
-        contentWidth - 4,
-        8.8,
-        4.4,
-        [51, 65, 85],
+        `• ${certParts.join(" | ")}`,
+        marginX + 1,
+        contentWidth - 1,
+        8.1,
+        3.7,
+        [15, 23, 42],
         "normal"
       );
-
-      if (pdf.getNumberOfPages() === startPage && y - 1.5 > startY) {
-        pdf.setDrawColor(...theme.guideRgb);
-        pdf.setLineWidth(0.7);
-        pdf.line(marginX + 0.5, startY, marginX + 0.5, y - 1.5);
-      }
-      y += 3.0;
+      y += 0.2;
     }
+    y += 0.8;
   }
 
-  // 4. COMPETENCIAS TÉCNICAS (Agrupadas por categoría desde Stack Técnico si existen)
+  // 4. COMPETENCIAS TÉCNICAS
   const nonEmptyCategories = skillCategories.filter(
     (c) => c.skills && c.skills.length > 0
   );
   if (nonEmptyCategories.length > 0) {
     addSectionHeader("COMPETENCIAS TÉCNICAS", "skills");
     for (const cat of nonEmptyCategories) {
-      ensureSpace(12);
+      ensureSpace(7);
       writeWrappedText(
-        `${cat.title}:`,
+        `${cat.title}: ${cat.skills.join(" • ")}`,
         marginX,
         contentWidth,
-        9.4,
-        4.6,
-        theme.primaryRgb,
-        "bold"
-      );
-      writeWrappedText(
-        cat.skills.join(" • "),
-        marginX + 2,
-        contentWidth - 2,
-        9.1,
-        4.6,
+        8.1,
+        3.7,
         [15, 23, 42],
         "normal"
       );
-      y += 2;
+      y += 0.6;
     }
-    y += 1.5;
   } else if (competenciesList.length > 0) {
     addSectionHeader("COMPETENCIAS TÉCNICAS", "skills");
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9);
-    let cursorX = marginX;
-    const pillPadX = 2.6;
-    const pillH = 5.8;
-    const gap = 4.0;
-
-    for (let i = 0; i < competenciesList.length; i++) {
-      const comp = competenciesList[i];
-      const textW = pdf.getTextWidth(comp);
-      const pillW = textW + pillPadX * 2;
-
-      if (cursorX + pillW > pageWidth - marginX) {
-        cursorX = marginX;
-        y += 8;
-        ensureSpace(9);
-      }
-
-      pdf.setFillColor(...theme.softBgRgb);
-      pdf.setDrawColor(...theme.softBorderRgb);
-      pdf.setLineWidth(0.3);
-      pdf.roundedRect(cursorX, y - 4.1, pillW, pillH, 1.2, 1.2, "FD");
-      pdf.setTextColor(...theme.primaryRgb);
-      pdf.text(comp, cursorX + pillPadX, y);
-
-      cursorX += pillW + 1.5;
-      if (i < competenciesList.length - 1) {
-        pdf.setTextColor(...theme.accentRgb);
-        pdf.text("•", cursorX, y);
-        cursorX += gap - 1.5;
-      }
-    }
-    y += 9;
+    writeWrappedText(
+      competenciesList.join(" • "),
+      marginX,
+      contentWidth,
+      8.1,
+      3.7,
+      [15, 23, 42],
+      "normal"
+    );
   }
 
   // 5. IDIOMAS
@@ -535,21 +328,7 @@ export function buildAtsCvPdf(input: AtsPdfInput): jsPDF {
     const langLine = languagesList
       .map((lang) => `${lang.language}: ${lang.level}`)
       .join(" | ");
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9.5);
-    const langLines = pdf.splitTextToSize(langLine, contentWidth - 8) as string[];
-    const langBoxH = langLines.length * 4.8 + 4.4;
-    ensureSpace(langBoxH + 2);
-    pdf.setFillColor(248, 250, 252);
-    pdf.setDrawColor(226, 232, 240);
-    pdf.setLineWidth(0.3);
-    pdf.roundedRect(marginX, y - 3.8, contentWidth, langBoxH, 1.5, 1.5, "FD");
-    pdf.setTextColor(15, 23, 42);
-    let langTextY = y + 1.2;
-    for (const line of langLines) {
-      pdf.text(line, marginX + 4, langTextY);
-      langTextY += 4.8;
-    }
+    writeWrappedText(langLine, marginX, contentWidth, 8.2, 3.7, [15, 23, 42], "normal");
   }
 
   return pdf;

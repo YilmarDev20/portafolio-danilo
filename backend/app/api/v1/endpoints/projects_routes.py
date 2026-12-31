@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Header, Depends, status
 from typing import List, Optional
+from pydantic import BaseModel
 from app.schemas.portfolio_schema import ProjectSchema, ProjectUpdateSchema, ProjectResponse
 from app.services.portfolio_service import portfolio_service
 from app.core.config import settings
@@ -24,12 +25,25 @@ def verify_admin_key(
         )
     return True
 
+class ProjectReorderPayload(BaseModel):
+    ordered_ids: List[int]
+
 @router.get("", response_model=List[ProjectResponse])
 def get_projects():
     """
     Obtiene todos los proyectos destacados del portafolio.
     """
     return portfolio_service.get_all_projects()
+
+@router.put("/reorder", response_model=List[ProjectResponse])
+def reorder_projects(
+    payload: ProjectReorderPayload,
+    _auth: bool = Depends(verify_admin_key)
+):
+    """
+    Reordena los proyectos publicados según la lista de IDs (requiere clave admin).
+    """
+    return portfolio_service.reorder_projects(payload.ordered_ids)
 
 @router.get("/{project_id}", response_model=ProjectResponse)
 def get_project(project_id: int):

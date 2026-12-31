@@ -1,8 +1,34 @@
 [
   {
+    "id": 6,
+    "period": "Ago. 2026 - Presente",
+    "role": "ANALISTA DE MESA DE AYUDA (HELP DESK N1)",
+    "organization": "Tivit Latam – XMS (Proyecto AXA Colpatria)",
+    "location": "Remoto (Perú – Colombia)",
+    "type": "work",
+    "achievements": [
+      "Atención remota omnicanal (telefonía IP, Xcally y Microsoft Teams) como primer punto de contacto para usuarios corporativos internacionales del sector asegurador (Colombia), aplicando protocolos de validación de identidad y preguntas de seguridad.",
+      "Gestión de identidades y accesos (IAM): administración de cuentas, validación de permisos, desbloqueos y restablecimiento de credenciales en Active Directory, IBM AS/400 (ambientes de producción, desarrollo y pruebas) y aplicativos core de negocio.",
+      "Soporte y aprovisionamiento de autenticación multifactor (MFA / tokens RSA SecurID) en dispositivos móviles Android e iOS, así como diagnóstico de conectividad VPN, intranet corporativa y entornos virtualizados Citrix (cliente local y acceso web).",
+      "Configuración y reparación de suites Microsoft Office / M365, instalación de aplicativos corporativos mediante gestión de excepciones de hardening (elevación controlada de privilegios) y registro, seguimiento y escalamiento de tickets bajo estándares ITSM en Aranda Service Desk."
+    ],
+    "skills": [
+      "Active Directory",
+      "IBM AS/400",
+      "Aranda Service Desk",
+      "VPN",
+      "RSA SecurID (MFA)",
+      "Microsoft 365",
+      "Microsoft Teams",
+      "Xcally",
+      "Citrix Workspace / Reicever"
+    ],
+    "created_at": "2026-12-31T14:31:06.345884+00:00"
+  },
+  {
     "id": 4,
     "period": "2021 - 2023",
-    "role": "TECNICO EN REDES",
+    "role": "TÉCNICO EN REDES",
     "organization": "Nexby Informática & Redes",
     "location": "Pisco, Perú",
     "type": "work",
@@ -16,10 +42,10 @@
       "MikroTik (WinBox)",
       "Ubiquiti",
       "Mimosa",
-      "TP-Link,",
       "Redes LAN/WLAN",
       "Cableado Estructurado Cat6",
-      "TCP/IP"
+      "TCP/IP",
+      "TP-Link"
     ],
     "created_at": "2026-12-31T14:15:35.203455+00:00"
   },
@@ -45,31 +71,5 @@
       "Soporte Técnico Presencial"
     ],
     "created_at": "2026-12-31T14:22:23.81713+00:00"
-  },
-  {
-    "id": 6,
-    "period": "Ago.2026 - Presente",
-    "role": "ANALISTA DE MESA DE AYUDA (HELP DESK N1)",
-    "organization": "Tivit Latam – XMS (Proyecto AXA Colpatria)",
-    "location": "Remoto (Perú – Colombia)",
-    "type": "work",
-    "achievements": [
-      "Atención remota omnicanal (telefonía IP, Xcally y Microsoft Teams) como primer punto de contacto para usuarios corporativos internacionales del sector asegurador (Colombia), aplicando protocolos de validación de identidad y preguntas de seguridad.",
-      "Gestión de identidades y accesos (IAM): administración de cuentas, validación de permisos, desbloqueos y restablecimiento de credenciales en Active Directory, IBM AS/400 (ambientes de producción, desarrollo y pruebas) y aplicativos core de negocio.",
-      "Soporte y aprovisionamiento de autenticación multifactor (MFA / tokens RSA SecurID) en dispositivos móviles Android e iOS, así como diagnóstico de conectividad VPN, intranet corporativa y entornos virtualizados Citrix (cliente local y acceso web).",
-      "Configuración y reparación de suites Microsoft Office / M365, instalación de aplicativos corporativos mediante gestión de excepciones de hardening (elevación controlada de privilegios) y registro, seguimiento y escalamiento de tickets bajo estándares ITSM en Aranda Service Desk."
-    ],
-    "skills": [
-      "Active Directory",
-      "IBM AS/400",
-      "Citrix Workspace/Reiceber",
-      "Aranda Service Desk",
-      "VPN",
-      "RSA SecurID (MFA)",
-      "Microsoft 365",
-      "Microsoft Teams",
-      "Xcally"
-    ],
-    "created_at": "2026-12-31T14:31:06.345884+00:00"
   }
 ]

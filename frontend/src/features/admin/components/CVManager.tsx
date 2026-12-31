@@ -14,6 +14,9 @@ import {
   Plus,
   Trash2,
   Layers,
+  Edit2,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cvService } from "../../portfolio/services/cvService";
@@ -79,6 +82,7 @@ export const CVManager: React.FC<CVManagerProps> = ({
   const [newEduPeriod, setNewEduPeriod] = useState("");
   const [newEduLocation, setNewEduLocation] = useState("Pisco, Perú");
   const [isAddingEdu, setIsAddingEdu] = useState(false);
+  const [editingEduIndex, setEditingEduIndex] = useState<number | null>(null);
   const [competencyInput, setCompetencyInput] = useState("");
   const [savingDigital, setSavingDigital] = useState(false);
 
@@ -185,17 +189,48 @@ export const CVManager: React.FC<CVManagerProps> = ({
       period: newEduPeriod.trim() || "En curso",
       location: newEduLocation.trim() || "Pisco, Perú",
     };
+    const currentList = [...(digitalData.education || [])];
+    if (editingEduIndex !== null) {
+      currentList[editingEduIndex] = edu;
+    } else {
+      currentList.push(edu);
+    }
     setDigitalData({
       ...digitalData,
-      education: [...(digitalData.education || []), edu],
+      education: currentList,
     });
     setNewDegree("");
     setNewInstitution("");
     setNewEduPeriod("");
+    setNewEduLocation("Pisco, Perú");
+    setEditingEduIndex(null);
     setIsAddingEdu(false);
   };
 
+  const handleStartEditEducation = (index: number) => {
+    const target = (digitalData.education || [])[index];
+    if (!target) return;
+    setEditingEduIndex(index);
+    setNewDegree(target.degree || "");
+    setNewInstitution(target.institution || "");
+    setNewEduPeriod(target.period || "");
+    setNewEduLocation(target.location || "Pisco, Perú");
+    setIsAddingEdu(true);
+  };
+
+  const handleMoveEducation = (index: number, direction: -1 | 1) => {
+    const list = [...(digitalData.education || [])];
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= list.length) return;
+    [list[index], list[targetIdx]] = [list[targetIdx], list[index]];
+    setDigitalData({ ...digitalData, education: list });
+  };
+
   const handleRemoveEducation = (index: number) => {
+    if (editingEduIndex === index) {
+      setEditingEduIndex(null);
+      setIsAddingEdu(false);
+    }
     setDigitalData({
       ...digitalData,
       education: (digitalData.education || []).filter((_, i) => i !== index),
@@ -305,7 +340,7 @@ export const CVManager: React.FC<CVManagerProps> = ({
               rows={4}
               value={digitalData.summary || ""}
               onChange={(e) => setDigitalData({ ...digitalData, summary: e.target.value })}
-              placeholder="Describe tu especialidad, tecnologías principales y enfoque..."
+              placeholder="Si escribes aquí, este resumen aparecerá SOLO en tu CV (sin cambiar tu portada). Si lo dejas vacío, el CV usará tu Biografía de la Portada."
               className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:border-sky-500 outline-none leading-relaxed"
             />
           </div>
@@ -449,8 +484,15 @@ export const CVManager: React.FC<CVManagerProps> = ({
 
               <button
                 type="button"
-                onClick={() => setIsAddingEdu(!isAddingEdu)}
-                className="text-xs text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"
+                onClick={() => {
+                  setEditingEduIndex(null);
+                  setNewDegree("");
+                  setNewInstitution("");
+                  setNewEduPeriod("");
+                  setNewEduLocation("Pisco, Perú");
+                  setIsAddingEdu(!isAddingEdu);
+                }}
+                className="text-xs text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <Plus size={14} /> Nueva Formación
               </button>
@@ -472,14 +514,42 @@ export const CVManager: React.FC<CVManagerProps> = ({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveEducation(idx)}
-                    className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg"
-                    title="Eliminar"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => handleMoveEducation(idx, -1)}
+                      className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded-lg hover:bg-slate-800 cursor-pointer"
+                      title="Subir (mostrar antes)"
+                    >
+                      <ArrowUp size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === (digitalData.education?.length || 0) - 1}
+                      onClick={() => handleMoveEducation(idx, 1)}
+                      className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded-lg hover:bg-slate-800 cursor-pointer"
+                      title="Bajar (mostrar después)"
+                    >
+                      <ArrowDown size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditEducation(idx)}
+                      className="p-1.5 text-slate-400 hover:text-sky-400 rounded-lg hover:bg-slate-800 cursor-pointer"
+                      title="Editar formación"
+                    >
+                      <Edit2 size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveEducation(idx)}
+                      className="p-1.5 text-slate-500 hover:text-red-400 rounded-lg hover:bg-slate-800 cursor-pointer"
+                      title="Eliminar"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -525,16 +595,19 @@ export const CVManager: React.FC<CVManagerProps> = ({
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={() => setIsAddingEdu(false)}
-                    className="px-3 py-1.5 bg-slate-800 text-slate-400 rounded-xl text-xs"
+                    onClick={() => {
+                      setIsAddingEdu(false);
+                      setEditingEduIndex(null);
+                    }}
+                    className="px-3 py-1.5 bg-slate-800 text-slate-400 rounded-xl text-xs cursor-pointer"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-xs"
+                    className="px-4 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl text-xs cursor-pointer"
                   >
-                    Guardar Formación
+                    {editingEduIndex !== null ? "Actualizar Formación" : "Guardar Formación"}
                   </button>
                 </div>
               </form>

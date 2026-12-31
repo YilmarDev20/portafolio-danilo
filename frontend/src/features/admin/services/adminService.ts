@@ -70,6 +70,15 @@ export const adminService = {
     return response.data;
   },
 
+  reorderProjects: async (orderedIds: number[], adminKey: string): Promise<Project[]> => {
+    const response = await apiClient.put<Project[]>(
+      "/portfolio/projects/reorder",
+      { ordered_ids: orderedIds },
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
   // Subir imagen al servidor (proyectos, certificados, perfil)
   uploadImage: async (file: File, folder: string, adminKey: string): Promise<string> => {
     const formData = new FormData();
@@ -120,6 +129,18 @@ export const adminService = {
     );
   },
 
+  reorderCertificates: async (
+    orderedIds: number[],
+    adminKey: string
+  ): Promise<Certificate[]> => {
+    const response = await apiClient.put<Certificate[]>(
+      "/portfolio/certificates/reorder",
+      { ordered_ids: orderedIds },
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
+  },
+
   // Servicios CRUD
   createService: async (
     data: Omit<Service, "id">,
@@ -151,6 +172,18 @@ export const adminService = {
       `/portfolio/services/${id}`,
       adminService.getAuthHeaders(adminKey)
     );
+  },
+
+  reorderServices: async (
+    orderedIds: number[],
+    adminKey: string
+  ): Promise<Service[]> => {
+    const response = await apiClient.put<Service[]>(
+      "/portfolio/services/reorder",
+      { ordered_ids: orderedIds },
+      adminService.getAuthHeaders(adminKey)
+    );
+    return response.data;
   },
 
   // Mensajes de Contacto

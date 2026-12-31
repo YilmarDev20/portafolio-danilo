@@ -31,6 +31,8 @@ export interface Certificate {
   image_url?: string;       // Imagen o diploma visual del certificado
   credential_id?: string;   // ID de credencial para verificación
   category: string;
+  show_in_cv?: boolean;     // Mostrar u ocultar en el CV ATS
+  sort_order?: number;
   created_at?: string;
 }
 

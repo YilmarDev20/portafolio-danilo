@@ -1,5 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { Award, Plus, Edit, Trash2, X, ExternalLink, Calendar, Loader2 } from "lucide-react";
+import {
+  Award,
+  Plus,
+  Edit,
+  Trash2,
+  X,
+  ExternalLink,
+  Calendar,
+  Loader2,
+  Eye,
+  EyeOff,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 import { toast } from "sonner";
 import type { Certificate } from "../../portfolio/types/portafolio-type";
 import { portfolioService } from "../../portfolio/services/portfolioService";
@@ -18,6 +31,7 @@ const INITIAL_CERT = {
   credential_id: "",
   certificate_url: "",
   image_url: "",
+  show_in_cv: true,
 };
 
 const CATEGORIES = ["TI", "Redes", "Desarrollo", "Cloud", "Seguridad", "Académico"];
@@ -62,6 +76,7 @@ export const CertificateManager: React.FC<CertificateManagerProps> = ({ adminKey
       credential_id: cert.credential_id || "",
       certificate_url: cert.certificate_url || "",
       image_url: cert.image_url || "",
+      show_in_cv: cert.show_in_cv ?? true,
     });
     setIsFormOpen(true);
   };
@@ -81,6 +96,7 @@ export const CertificateManager: React.FC<CertificateManagerProps> = ({ adminKey
       credential_id: formData.credential_id.trim() || undefined,
       certificate_url: formData.certificate_url.trim() || undefined,
       image_url: formData.image_url.trim() || undefined,
+      show_in_cv: formData.show_in_cv,
     };
 
     try {
@@ -113,6 +129,44 @@ export const CertificateManager: React.FC<CertificateManagerProps> = ({ adminKey
       toast.success("Certificado eliminado.");
     } catch {
       toast.error("Error al eliminar el certificado.");
+    }
+  };
+
+  const handleToggleCV = async (cert: Certificate) => {
+    if (!adminKey) {
+      toast.error("Inicia sesión como administrador.");
+      return;
+    }
+    const nextVal = cert.show_in_cv === false;
+    try {
+      const updated = await adminService.updateCertificate(
+        cert.id,
+        { show_in_cv: nextVal },
+        adminKey
+      );
+      setCertificates((prev) => prev.map((c) => (c.id === cert.id ? updated : c)));
+      toast.success(nextVal ? "Se mostrará en el CV ATS." : "Ocultado del CV ATS.");
+    } catch {
+      toast.error("No se pudo actualizar la visibilidad.");
+    }
+  };
+
+  const handleReorder = async (index: number, direction: -1 | 1) => {
+    if (!adminKey) return;
+    const target = index + direction;
+    if (target < 0 || target >= certificates.length) return;
+    const next = [...certificates];
+    [next[index], next[target]] = [next[target], next[index]];
+    setCertificates(next);
+    try {
+      const reordered = await adminService.reorderCertificates(
+        next.map((c) => c.id),
+        adminKey
+      );
+      setCertificates(reordered);
+      toast.success("Orden actualizado.");
+    } catch {
+      toast.error("No se pudo guardar el orden.");
     }
   };
 
@@ -241,6 +295,21 @@ export const CertificateManager: React.FC<CertificateManagerProps> = ({ adminKey
             />
           </div>
 
+          <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div>
+              <p className="text-xs font-bold text-white">Mostrar en el CV ATS</p>
+              <p className="text-[11px] text-slate-400">
+                Desactívalo si solo quieres mostrar este diploma en tu web pública y no en el PDF.
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={formData.show_in_cv}
+              onChange={(e) => setFormData({ ...formData, show_in_cv: e.target.checked })}
+              className="w-4 h-4 accent-sky-500 cursor-pointer"
+            />
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
@@ -269,7 +338,7 @@ export const CertificateManager: React.FC<CertificateManagerProps> = ({ adminKey
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {certificates.map((cert) => (
+          {certificates.map((cert, index) => (
             <div
               key={cert.id}
               className="bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between"
@@ -311,21 +380,57 @@ export const CertificateManager: React.FC<CertificateManagerProps> = ({ adminKey
                 )}
               </div>
 
-              <div className="px-4 py-3 border-t border-slate-800/80 flex justify-end gap-2 bg-slate-950/40">
-                <button
-                  onClick={() => openEdit(cert)}
-                  className="p-1.5 text-slate-400 hover:text-sky-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-                  title="Editar"
-                >
-                  <Edit size={15} />
-                </button>
-                <button
-                  onClick={() => handleDelete(cert.id)}
-                  className="p-1.5 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
-                  title="Eliminar"
-                >
-                  <Trash2 size={15} />
-                </button>
+              <div className="px-4 py-3 border-t border-slate-800/80 flex items-center justify-between gap-2 bg-slate-950/40">
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() => handleReorder(index, -1)}
+                    className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded-lg hover:bg-slate-800 cursor-pointer"
+                    title="Mover antes"
+                  >
+                    <ArrowUp size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === certificates.length - 1}
+                    onClick={() => handleReorder(index, 1)}
+                    className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 rounded-lg hover:bg-slate-800 cursor-pointer"
+                    title="Mover después"
+                  >
+                    <ArrowDown size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleCV(cert)}
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 border cursor-pointer transition-all ${
+                      cert.show_in_cv === false
+                        ? "bg-slate-900 border-slate-700 text-slate-400"
+                        : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                    }`}
+                    title={cert.show_in_cv === false ? "Activar en CV ATS" : "Ocultar del CV ATS"}
+                  >
+                    {cert.show_in_cv === false ? <EyeOff size={12} /> : <Eye size={12} />}
+                    <span>{cert.show_in_cv === false ? "Oculto CV" : "En CV"}</span>
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => openEdit(cert)}
+                    className="p-1.5 text-slate-400 hover:text-sky-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Editar"
+                  >
+                    <Edit size={15} />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(cert.id)}
+                    className="p-1.5 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                    title="Eliminar"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           ))}

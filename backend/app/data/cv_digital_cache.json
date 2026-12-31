@@ -1,11 +1,17 @@
 {
-  "summary": "",
+  "summary": "Analista de Mesa de Ayuda y Especialista en Soporte TI con más de 3 años de experiencia en atención corporativa remota e híbrida, gestión de identidades y administración de redes. Estudiante avanzado de Ingeniería de Sistemas e Informática, con dominio operativo en Active Directory, Citrix, IBM AS/400, Aranda Service Desk (ITSM) y MikroTik, además de conocimientos prácticos en servidores Linux, Docker y despliegue de aplicaciones web. Enfocado en la continuidad operativa, el diagnóstico preciso de incidentes y la automatización de procesos técnicos.",
   "education": [
     {
       "degree": "Ingeniería de Sistemas e Informática",
-      "institution": "UTP",
-      "period": "2021 — Presente",
-      "location": "Pisco, Perú"
+      "institution": "Universidad Tecnológica del Perú",
+      "period": "2023 - En curso",
+      "location": "Lima, Perú"
+    },
+    {
+      "degree": "Técnico Titulado en Soporte de Tecnologías de la Información",
+      "institution": "SENATI",
+      "period": "2020 - 2023",
+      "location": "Lima, Perú"
     }
   ],
   "languages": [
@@ -14,8 +20,8 @@
       "level": "Nativo"
     },
     {
-      "language": "Inglés",
-      "level": "Intermedio B2"
+      "language": "Ingles",
+      "level": "Técnico B1 (Lectura técnica & docs)"
     }
   ],
   "core_competencies": [
@@ -27,5 +33,5 @@
     "Soporte TI & Servidores"
   ],
   "use_portfolio_experiences": true,
-  "cv_theme": "indigo"
+  "cv_theme": "navy"
 }

@@ -1,10 +1,14 @@
 from fastapi import APIRouter, HTTPException, Depends
 from typing import List
+from pydantic import BaseModel
 from app.schemas.portfolio_schema import ServiceSchema, ServiceUpdateSchema
 from app.services.portfolio_service import portfolio_service
 from app.api.v1.endpoints.projects_routes import verify_admin_key
 
 router = APIRouter()
+
+class ServiceReorderPayload(BaseModel):
+    ordered_ids: List[int]
 
 @router.get("", response_model=List[ServiceSchema])
 def get_services():
@@ -12,6 +16,16 @@ def get_services():
     Obtiene la lista de servicios de soporte y desarrollo.
     """
     return portfolio_service.get_all_services()
+
+@router.put("/reorder", response_model=List[ServiceSchema])
+def reorder_services(
+    payload: ServiceReorderPayload,
+    _auth: bool = Depends(verify_admin_key)
+):
+    """
+    Reordena los servicios según la lista de IDs (requiere clave admin).
+    """
+    return portfolio_service.reorder_services(payload.ordered_ids)
 
 @router.post("", response_model=ServiceSchema)
 def create_service(

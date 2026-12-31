@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS public.certificates (
 );
 
 ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS image_url TEXT;
+ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS show_in_cv BOOLEAN DEFAULT true;
+ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
+ALTER TABLE public.services ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
 
 -- 4. TABLA: messages (Mensajes del formulario de contacto)
 CREATE TABLE IF NOT EXISTS public.messages (
@@ -79,6 +83,7 @@ ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS hero_cta_text TEXT DEFAULT '
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS contact_title TEXT DEFAULT '¿Hablamos?';
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS contact_subtitle TEXT DEFAULT 'Disponible para oportunidades laborales, soporte técnico empresarial y proyectos de desarrollo.';
 ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS portfolio_url TEXT;
+ALTER TABLE public.profile ADD COLUMN IF NOT EXISTS show_email_in_cv BOOLEAN DEFAULT true;
 
 -- 6. TABLA: experiences (Trayectoria laboral y académica dinámica)
 CREATE TABLE IF NOT EXISTS public.experiences (

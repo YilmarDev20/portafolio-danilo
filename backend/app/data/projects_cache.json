@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "title": "Implementación de Red Empresarial con MikroTik",
+    "description": "Diseño y despliegue de arquitectura de red con redundancia de doble WAN (Failover), segmentación de tráfico mediante VLANs para áreas administrativas y operativas, y configuración de VPN para trabajo remoto.",
+    "category": "Redes & Telecomunicaciones",
+    "tech_used": [
+      "MikroTik",
+      "WinBox",
+      "VLANs",
+      "Failover",
+      "VPN WireGuard"
+    ],
+    "image_url": "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=1000&auto=format&fit=crop",
+    "gallery_urls": [
+      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "video_url": null,
+    "project_url": null,
+    "github_url": "https://github.com",
+    "created_at": "2026-09-09T01:15:07.440242+00:00",
+    "sort_order": 0
+  },
+  {
+    "id": 2,
+    "title": "API REST de Gestión & Portafolio TI",
+    "description": "Backend de alto rendimiento construido con FastAPI y Python, integrando base de datos PostgreSQL en la nube, autenticación por cabeceras seguras y soporte multimedia.",
+    "category": "Desarrollo Fullstack",
+    "tech_used": [
+      "Python",
+      "FastAPI",
+      "Supabase",
+      "PostgreSQL",
+      "Pydantic"
+    ],
+    "image_url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop",
+    "gallery_urls": [
+      "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "video_url": null,
+    "project_url": null,
+    "github_url": "https://github.com",
+    "created_at": "2026-09-09T01:15:07.440242+00:00",
+    "sort_order": 0
+  }
+]

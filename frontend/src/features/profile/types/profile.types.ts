@@ -10,6 +10,7 @@ export interface Profile {
   github_url?: string;
   portfolio_url?: string;
   email?: string;
+  show_email_in_cv?: boolean;
   location?: string;
   is_available: boolean;
   availability_text?: string;

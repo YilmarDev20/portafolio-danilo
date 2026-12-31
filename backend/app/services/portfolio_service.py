@@ -20,6 +20,7 @@ EXPERIENCES_CACHE_FILE = os.path.join(CACHE_DIR, "experiences_cache.json")
 SKILLS_CACHE_FILE = os.path.join(CACHE_DIR, "skills_cache.json")
 CV_DIGITAL_CACHE_FILE = os.path.join(CACHE_DIR, "cv_digital_cache.json")
 CERTIFICATES_CACHE_FILE = os.path.join(CACHE_DIR, "certificates_cache.json")
+PROJECTS_CACHE_FILE = os.path.join(CACHE_DIR, "projects_cache.json")
 SERVICES_CACHE_FILE = os.path.join(CACHE_DIR, "services_cache.json")
 MESSAGES_CACHE_FILE = os.path.join(CACHE_DIR, "messages_cache.json")
 ANALYTICS_CACHE_FILE = os.path.join(CACHE_DIR, "analytics_cache.json")
@@ -38,6 +39,7 @@ DEFAULT_PROFILE = {
     "github_url": "https://github.com",
     "portfolio_url": "",
     "email": "contacto@danilomendoza.dev",
+    "show_email_in_cv": True,
     "location": "Pisco, Perú",
     "is_available": True,
     "availability_text": "Disponible para contratación & auditoría de TI",
@@ -225,6 +227,47 @@ def _save_list_cache(file_path: str, data: List[dict]) -> None:
     except Exception as e:
         print(f"⚠️ Error al guardar caché {os.path.basename(file_path)}: {e}")
 
+def _sort_with_cached_order(items: List[dict], cached: List[dict]) -> List[dict]:
+    cached_order = {e.get("id"): idx for idx, e in enumerate(cached) if e.get("id") is not None}
+    return sorted(
+        items,
+        key=lambda x: (
+            x.get("sort_order")
+            if isinstance(x.get("sort_order"), int) and x.get("sort_order") > 0
+            else cached_order.get(x.get("id"), 9999),
+            x.get("id") or 0,
+        ),
+    )
+
+def _reorder_collection(
+    table_name: str,
+    cache_file: str,
+    current_items: List[dict],
+    ordered_ids: List[int],
+) -> List[dict]:
+    by_id = {e.get("id"): e for e in current_items if e.get("id") is not None}
+    reordered: List[dict] = []
+    seen = set()
+    for idx, eid in enumerate(ordered_ids, start=1):
+        if eid in by_id and eid not in seen:
+            reordered.append({**by_id[eid], "sort_order": idx})
+            seen.add(eid)
+    for item in current_items:
+        eid = item.get("id")
+        if eid not in seen:
+            reordered.append({**item, "sort_order": len(reordered) + 1})
+
+    _save_list_cache(cache_file, reordered)
+    try:
+        for item in reordered:
+            if item.get("id") is not None:
+                supabase.table(table_name).update(
+                    {"sort_order": item["sort_order"]}
+                ).eq("id", item["id"]).execute()
+    except Exception:
+        pass
+    return reordered
+
 class PortfolioService:
     @staticmethod
     def get_all_services() -> List[dict]:
@@ -232,12 +275,18 @@ class PortfolioService:
         try:
             response = supabase.table("services").select("*").order("id", desc=False).execute()
             if response.data is not None:
-                _save_list_cache(SERVICES_CACHE_FILE, response.data)
-                return response.data
+                ordered = _sort_with_cached_order(list(response.data), cached)
+                _save_list_cache(SERVICES_CACHE_FILE, ordered)
+                return ordered
             return cached
         except Exception as e:
             print(f"⚠️ Error al consultar tabla 'services' en Supabase: {e}")
             return cached
+
+    @staticmethod
+    def reorder_services(ordered_ids: List[int]) -> List[dict]:
+        current = PortfolioService.get_all_services()
+        return _reorder_collection("services", SERVICES_CACHE_FILE, current, ordered_ids)
 
     @staticmethod
     def create_service(service_data: ServiceSchema) -> dict:
@@ -297,16 +346,24 @@ class PortfolioService:
 
     @staticmethod
     def get_all_projects() -> List[dict]:
+        cached = _load_list_cache(PROJECTS_CACHE_FILE)
         try:
             response = supabase.table("projects").select("*").order("created_at", desc=True).execute()
             projects = response.data or []
             for p in projects:
                 if p.get('gallery_urls') is None:
                     p['gallery_urls'] = []
-            return projects
+            ordered = _sort_with_cached_order(projects, cached)
+            _save_list_cache(PROJECTS_CACHE_FILE, ordered)
+            return ordered
         except Exception as e:
             print(f"⚠️ Error al consultar tabla 'projects' en Supabase: {e}")
-            return []
+            return cached
+
+    @staticmethod
+    def reorder_projects(ordered_ids: List[int]) -> List[dict]:
+        current = PortfolioService.get_all_projects()
+        return _reorder_collection("projects", PROJECTS_CACHE_FILE, current, ordered_ids)
 
     @staticmethod
     def get_project_by_id(project_id: int):
@@ -416,22 +473,32 @@ class PortfolioService:
                 merged = []
                 for item in response.data:
                     cid = item.get("id")
-                    # Preservar image_url local si la columna aún no existe en Supabase
-                    if not item.get("image_url") and cid in cached_by_id and cached_by_id[cid].get("image_url"):
-                        item["image_url"] = cached_by_id[cid]["image_url"]
+                    prev = cached_by_id.get(cid, {})
+                    if not item.get("image_url") and prev.get("image_url"):
+                        item["image_url"] = prev["image_url"]
+                    if item.get("show_in_cv") is None:
+                        item["show_in_cv"] = prev.get("show_in_cv", True)
+                    if not item.get("sort_order") and prev.get("sort_order"):
+                        item["sort_order"] = prev["sort_order"]
                     merged.append(item)
-                _save_list_cache(CERTIFICATES_CACHE_FILE, merged)
-                return merged
+                ordered = _sort_with_cached_order(merged, cached)
+                _save_list_cache(CERTIFICATES_CACHE_FILE, ordered)
+                return ordered
             return cached
         except Exception as e:
             print(f"⚠️ Error al consultar tabla 'certificates' en Supabase: {e}")
             return cached
 
     @staticmethod
+    def reorder_certificates(ordered_ids: List[int]) -> List[dict]:
+        current = PortfolioService.get_all_certificates()
+        return _reorder_collection("certificates", CERTIFICATES_CACHE_FILE, current, ordered_ids)
+
+    @staticmethod
     def create_certificate(cert_data: CertificateSchema) -> dict:
         cached = _load_list_cache(CERTIFICATES_CACHE_FILE)
         data = cert_data.model_dump(exclude_none=True, mode="json")
-        image_url = data.get("image_url")
+        extra_keys = {"image_url", "show_in_cv", "sort_order"}
 
         try:
             response = supabase.table("certificates").insert(data).execute()
@@ -441,13 +508,15 @@ class PortfolioService:
                 _save_list_cache(CERTIFICATES_CACHE_FILE, cached)
                 return created
         except Exception as e:
-            # Si falla porque aún no existe la columna image_url en Supabase, reintentar sin image_url
-            if "image_url" in data:
+            if any(k in data for k in extra_keys):
                 try:
-                    data_no_img = {k: v for k, v in data.items() if k != "image_url"}
-                    response = supabase.table("certificates").insert(data_no_img).execute()
+                    base_data = {k: v for k, v in data.items() if k not in extra_keys}
+                    response = supabase.table("certificates").insert(base_data).execute()
                     if response.data:
-                        created = {**response.data[0], "image_url": image_url}
+                        created = {
+                            **response.data[0],
+                            **{k: data[k] for k in extra_keys if k in data},
+                        }
                         cached.insert(0, created)
                         _save_list_cache(CERTIFICATES_CACHE_FILE, cached)
                         return created
@@ -466,6 +535,7 @@ class PortfolioService:
     def update_certificate(cert_id: int, cert_data) -> dict:
         cached = _load_list_cache(CERTIFICATES_CACHE_FILE)
         update_dict = cert_data.model_dump(exclude_none=True, mode="json")
+        extra_keys = {"image_url", "show_in_cv", "sort_order"}
         updated_item = None
         for i, item in enumerate(cached):
             if item.get("id") == cert_id:
@@ -478,11 +548,11 @@ class PortfolioService:
             if response.data:
                 updated_item = {**(updated_item or {}), **response.data[0]}
         except Exception as e:
-            if "image_url" in update_dict:
+            if any(k in update_dict for k in extra_keys):
                 try:
-                    no_img = {k: v for k, v in update_dict.items() if k != "image_url"}
-                    if no_img:
-                        supabase.table("certificates").update(no_img).eq("id", cert_id).execute()
+                    base_update = {k: v for k, v in update_dict.items() if k not in extra_keys}
+                    if base_update:
+                        supabase.table("certificates").update(base_update).eq("id", cert_id).execute()
                 except Exception:
                     pass
             else:
@@ -515,7 +585,7 @@ class PortfolioService:
                 cloud_data = response.data[0]
                 merged = {**DEFAULT_PROFILE, **cached, **cloud_data}
                 # Preservar campos de presentación del caché si aún no existen en la tabla remota
-                for key in ("hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url"):
+                for key in ("hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url", "show_email_in_cv"):
                     if not cloud_data.get(key) and cached.get(key):
                         merged[key] = cached[key]
                 _save_cached_profile(merged)
@@ -547,7 +617,7 @@ class PortfolioService:
             return merged
         except Exception as e:
             # Si faltan columnas nuevas en Supabase, reintentar con columnas base
-            extra_keys = {"hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url"}
+            extra_keys = {"hero_cta_text", "contact_title", "contact_subtitle", "portfolio_url", "show_email_in_cv"}
             try:
                 base_payload = {k: v for k, v in merged.items() if k not in extra_keys}
                 supabase.table("profile").upsert(base_payload).execute()

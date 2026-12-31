@@ -9,6 +9,8 @@ import {
   ExternalLink,
   Globe,
   Copy,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { Profile, ProfileUpdatePayload } from "../../profile/types/profile.types";
@@ -27,6 +29,7 @@ export const ContactSettings: React.FC<ContactSettingsProps> = ({
   const [formData, setFormData] = useState({
     whatsapp_number: profile.whatsapp_number || "",
     email: profile.email || "",
+    show_email_in_cv: profile.show_email_in_cv ?? true,
     location: profile.location || "Pisco, Perú",
     linkedin_url: profile.linkedin_url || "",
     github_url: profile.github_url || "",
@@ -37,6 +40,7 @@ export const ContactSettings: React.FC<ContactSettingsProps> = ({
     setFormData({
       whatsapp_number: profile.whatsapp_number || "",
       email: profile.email || "",
+      show_email_in_cv: profile.show_email_in_cv ?? true,
       location: profile.location || "Pisco, Perú",
       linkedin_url: profile.linkedin_url || "",
       github_url: profile.github_url || "",
@@ -98,9 +102,30 @@ export const ContactSettings: React.FC<ContactSettingsProps> = ({
 
           {/* Email */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Mail size={14} className="text-red-400" /> Correo Electrónico Profesional
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                <Mail size={14} className="text-red-400" /> Correo Electrónico Profesional
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData({ ...formData, show_email_in_cv: !formData.show_email_in_cv })
+                }
+                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold flex items-center gap-1 border cursor-pointer transition-all ${
+                  formData.show_email_in_cv
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                    : "bg-slate-900 border-slate-700 text-slate-400"
+                }`}
+                title={
+                  formData.show_email_in_cv
+                    ? "Ocultar correo del CV ATS"
+                    : "Mostrar correo en el CV ATS"
+                }
+              >
+                {formData.show_email_in_cv ? <Eye size={12} /> : <EyeOff size={12} />}
+                <span>{formData.show_email_in_cv ? "En CV" : "Oculto CV"}</span>
+              </button>
+            </div>
             <input
               type="email"
               placeholder="tu-correo@ejemplo.com"

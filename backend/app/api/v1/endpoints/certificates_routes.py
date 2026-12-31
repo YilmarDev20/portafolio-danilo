@@ -1,10 +1,14 @@
 from fastapi import APIRouter, HTTPException, Depends
 from typing import List
+from pydantic import BaseModel
 from app.schemas.portfolio_schema import CertificateSchema, CertificateUpdateSchema
 from app.services.portfolio_service import portfolio_service
 from app.api.v1.endpoints.projects_routes import verify_admin_key
 
 router = APIRouter()
+
+class ReorderPayload(BaseModel):
+    ordered_ids: List[int]
 
 @router.get("", response_model=List[CertificateSchema])
 def get_certificates():
@@ -12,6 +16,16 @@ def get_certificates():
     Obtiene la lista de certificados de soporte, redes y desarrollo.
     """
     return portfolio_service.get_all_certificates()
+
+@router.put("/reorder", response_model=List[CertificateSchema])
+def reorder_certificates(
+    payload: ReorderPayload,
+    _auth: bool = Depends(verify_admin_key)
+):
+    """
+    Reordena los certificados según la lista de IDs (requiere clave admin).
+    """
+    return portfolio_service.reorder_certificates(payload.ordered_ids)
 
 @router.post("", response_model=CertificateSchema)
 def create_certificate(

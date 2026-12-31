@@ -1,5 +1,25 @@
 [
   {
+    "id": 10,
+    "section": "contacto",
+    "path": "/",
+    "device": "Desktop",
+    "referrer": "http://localhost:5173/",
+    "visited_at_peru": "31/12/2026 11:27:50",
+    "date_peru": "2026-12-31",
+    "created_at": "2026-12-31T11:27:50.585776-05:00"
+  },
+  {
+    "id": 9,
+    "section": "experiencia",
+    "path": "/",
+    "device": "Desktop",
+    "referrer": "http://localhost:5173/",
+    "visited_at_peru": "31/12/2026 11:27:41",
+    "date_peru": "2026-12-31",
+    "created_at": "2026-12-31T11:27:41.558701-05:00"
+  },
+  {
     "id": 8,
     "section": "habilidades",
     "path": "/",

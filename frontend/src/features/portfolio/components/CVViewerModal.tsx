@@ -86,9 +86,9 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
       : profile.bio) || "";
   const location = profile.location || "Pisco, Perú";
   const email = profile.email || "contacto@danilomendoza.dev";
-  const phone = profile.whatsapp_number
-    ? `+${profile.whatsapp_number}`
-    : "+51 900 000 000";
+  const showEmailInCv = profile.show_email_in_cv !== false;
+  const rawPhone = (profile.whatsapp_number || "51900000000").trim();
+  const phone = rawPhone.startsWith("+") ? rawPhone : `+${rawPhone}`;
 
   // Idiomas dinámicos
   const languagesList = digitalData?.languages || [
@@ -113,6 +113,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
       : skillCategories.flatMap((cat) => cat.skills || []);
 
   const theme = getCVTheme(digitalData?.cv_theme);
+  const visibleCertificates = certificates.filter((c) => c.show_in_cv !== false);
 
   const handleDownloadPdf = async () => {
     try {
@@ -122,7 +123,7 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
         summary,
         experiences,
         educationList,
-        certificates,
+        certificates: visibleCertificates,
         skillCategories,
         languagesList,
         competenciesList,
@@ -153,18 +154,18 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
         className="relative bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[94vh] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden"
       >
         {/* Barra Superior con Acciones (Fuera del área exportable del CV) */}
-        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 bg-slate-950/90 backdrop-blur-sm flex items-center justify-between gap-2 sticky top-0 z-20 print:hidden">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800 bg-slate-950/90 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20 print:hidden">
           <div className="flex items-center gap-2 text-xs font-mono text-slate-400 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-            <span className="truncate">Curriculum Vitae • Formato ATS Ejecutivo</span>
+            <span className="truncate">Curriculum Vitae • Formato ATS</span>
             {profile.cv_updated_at && (
-              <span className="hidden md:inline-block px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-sky-400 border border-slate-700 font-sans shrink-0">
+              <span className="hidden lg:inline-block px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-sky-400 border border-slate-700 font-sans shrink-0">
                 {profile.cv_updated_at}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               onClick={handlePrint}
               className="p-2 sm:px-3 sm:py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white rounded-xl border border-slate-700 transition-all text-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
@@ -216,15 +217,13 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
           </div>
         </div>
 
-        {/* Hoja del CV (Área exportable: 1 columna lineal, fondo blanco con malla tech sutil) */}
+        {/* Hoja del CV (Área exportable: 1 columna lineal limpia, fondo blanco puro ATS) */}
         <div
           id="cv-paper"
           ref={cvPaperRef}
-          className="overflow-y-auto bg-[#FFFFFF] text-[#0F172A] p-6 sm:p-10 md:p-12 space-y-7"
+          className="overflow-y-auto bg-[#FFFFFF] text-[#0F172A] p-6 sm:p-10 space-y-6"
           style={{
             borderTop: `4px solid ${theme.primaryHex}`,
-            backgroundImage: `radial-gradient(${theme.softBorderHex} 0.8px, transparent 0.8px)`,
-            backgroundSize: "18px 18px",
           }}
         >
           {/* 1. Cabecera del Candidato (1 sola columna lineal con separadores explícitos) */}
@@ -262,15 +261,19 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
                 <Phone size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 {phone}
               </span>
-              <span style={{ color: theme.accentHex }} className="font-bold">|</span>
-              <a
-                href={`mailto:${email}`}
-                className="inline-flex items-center gap-1 font-medium underline"
-                style={{ textDecorationColor: theme.highlightBorderHex }}
-              >
-                <Mail size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
-                {email}
-              </a>
+              {showEmailInCv && email && (
+                <>
+                  <span style={{ color: theme.accentHex }} className="font-bold">|</span>
+                  <a
+                    href={`mailto:${email}`}
+                    className="inline-flex items-center gap-1 font-medium underline"
+                    style={{ textDecorationColor: theme.highlightBorderHex }}
+                  >
+                    <Mail size={13} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
+                    {email}
+                  </a>
+                </>
+              )}
               {profile.linkedin_url && profile.linkedin_url.trim() !== "" && (
                 <>
                   <span style={{ color: theme.accentHex }} className="font-bold">|</span>
@@ -392,89 +395,65 @@ export const CVViewerModal: React.FC<CVViewerModalProps> = ({
             </div>
           </section>
 
-          {/* 3. Educación & Formación Superior */}
-          <section className="space-y-3 cv-section">
+          {/* 3. Educación & Formación Superior (1 línea compacta por ítem) */}
+          <section className="space-y-2 cv-section">
             <h2
-              className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+              className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-2 flex items-center gap-2 cv-section-title"
               style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
             >
               <GraduationCap size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
               <span>EDUCACIÓN</span>
             </h2>
 
-            <div className="space-y-3.5">
+            <ul className="space-y-1.5 text-xs sm:text-sm text-[#0F172A]">
               {educationList.map((edu, idx) => (
-                <article
-                  key={idx}
-                  className="pl-4 space-y-0.5 cv-item cv-exp-item"
-                  style={{ borderLeft: `2px solid ${theme.guideHex}` }}
-                >
-                  <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
-                    {edu.degree}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#334155]">
-                    <span className="font-semibold" style={{ color: theme.primaryHex }}>
-                      {edu.institution}
-                    </span>
-                    {" | "}
-                    <span className="font-medium" style={{ color: theme.accentHex }}>
-                      {edu.period}
-                    </span>
-                    {edu.location ? (
-                      <>
-                        {" | "}
-                        <span>{edu.location}</span>
-                      </>
-                    ) : null}
-                  </p>
-                </article>
+                <li key={idx} className="leading-snug cv-item">
+                  <span className="font-bold text-[#0F172A]">{edu.degree}</span>
+                  {" | "}
+                  <span className="font-semibold" style={{ color: theme.primaryHex }}>
+                    {edu.institution}
+                  </span>
+                  {" | "}
+                  <span className="font-medium" style={{ color: theme.accentHex }}>
+                    {edu.period}
+                  </span>
+                  {edu.location ? ` | ${edu.location}` : ""}
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
 
-          {/* 3B. Certificaciones (Dinámico desde Admin) */}
-          {certificates.length > 0 && (
-            <section className="space-y-3 cv-section">
+          {/* 3B. Certificaciones (1 línea compacta por ítem, respetando show_in_cv) */}
+          {visibleCertificates.length > 0 && (
+            <section className="space-y-2 cv-section">
               <h2
-                className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-3 flex items-center gap-2 cv-section-title"
+                className="text-xs sm:text-sm font-extrabold uppercase tracking-wider pl-2.5 border-b border-slate-300 pb-1.5 mb-2 flex items-center gap-2 cv-section-title"
                 style={{ color: theme.primaryHex, borderLeft: `4px solid ${theme.accentHex}` }}
               >
                 <Award size={15} style={{ color: theme.accentHex }} className="shrink-0" aria-hidden="true" />
                 <span>CERTIFICACIONES</span>
               </h2>
 
-              <div className="space-y-3">
-                {certificates.map((cert) => (
-                  <article
-                    key={cert.id}
-                    className="pl-4 space-y-0.5 cv-item cv-exp-item"
-                    style={{ borderLeft: `2px solid ${theme.guideHex}` }}
-                  >
-                    <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
-                      {cert.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#334155]">
-                      <span className="font-semibold" style={{ color: theme.primaryHex }}>
-                        {cert.issuer}
-                      </span>
-                      {cert.issue_date && (
-                        <>
-                          {" | "}
-                          <span className="font-medium" style={{ color: theme.accentHex }}>
-                            {cert.issue_date.slice(0, 10)}
-                          </span>
-                        </>
-                      )}
-                      {cert.credential_id && (
-                        <>
-                          {" | "}
-                          <span>ID: {cert.credential_id}</span>
-                        </>
-                      )}
-                    </p>
-                  </article>
+              <ul className="space-y-1.5 text-xs sm:text-sm text-[#0F172A]">
+                {visibleCertificates.map((cert) => (
+                  <li key={cert.id} className="leading-snug cv-item">
+                    <span className="font-bold text-[#0F172A]">{cert.title}</span>
+                    {" | "}
+                    <span className="font-semibold" style={{ color: theme.primaryHex }}>
+                      {cert.issuer}
+                    </span>
+                    {cert.issue_date && (
+                      <>
+                        {" | "}
+                        <span className="font-medium" style={{ color: theme.accentHex }}>
+                          {cert.issue_date.slice(0, 10)}
+                        </span>
+                      </>
+                    )}
+                    {cert.credential_id ? ` | ID: ${cert.credential_id}` : ""}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           )}
 

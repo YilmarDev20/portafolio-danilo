@@ -4,20 +4,23 @@
     "name": "Infraestructura de Redes & MikroTik",
     "description": "Configuración avanzada de routers MikroTik, balanceo de carga, VPNs, segmentación por VLANs y cableado estructurado.",
     "icon_name": "Network",
-    "created_at": "2026-09-09T01:15:07.440242+00:00"
+    "created_at": "2026-09-09T01:15:07.440242+00:00",
+    "sort_order": 0
   },
   {
     "id": 2,
     "name": "Soporte Técnico & Hardware",
     "description": "Diagnóstico, reparación y mantenimiento preventivo/correctivo de computadoras, servidores y periféricos corporativos.",
     "icon_name": "Cpu",
-    "created_at": "2026-09-09T01:15:07.440242+00:00"
+    "created_at": "2026-09-09T01:15:07.440242+00:00",
+    "sort_order": 0
   },
   {
     "id": 3,
     "name": "Desarrollo Fullstack & APIs",
     "description": "Construcción de aplicaciones web modernas, rápidas y escalables con FastAPI, Python, React, TypeScript y PostgreSQL.",
     "icon_name": "Monitor",
-    "created_at": "2026-09-09T01:15:07.440242+00:00"
+    "created_at": "2026-09-09T01:15:07.440242+00:00",
+    "sort_order": 0
   }
 ]
