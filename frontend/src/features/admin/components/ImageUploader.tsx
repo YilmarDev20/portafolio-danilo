@@ -14,6 +14,65 @@ interface ImageUploaderProps {
 }
 
 /**
+ * Optimiza y redimensiona la imagen en el navegador a formato WebP antes de subirla
+ * para ahorrar espacio en Supabase Storage y acelerar la carga del portafolio.
+ */
+async function optimizeImageToWebP(file: File, maxDimension: number): Promise<File> {
+  if (file.type === "image/gif" || !file.type.startsWith("image/")) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      let { width, height } = img;
+      if (width > maxDimension || height > maxDimension) {
+        if (width >= height) {
+          height = Math.round((height * maxDimension) / width);
+          width = maxDimension;
+        } else {
+          width = Math.round((width * maxDimension) / height);
+          height = maxDimension;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          resolve(new File([blob], `${baseName}.webp`, { type: "image/webp" }));
+        },
+        "image/webp",
+        0.82
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+}
+
+/**
  * Componente reutilizable que combina entrada por URL pública y subida directa de imagen al servidor.
  */
 export const ImageUploader: React.FC<ImageUploaderProps> = ({
@@ -39,9 +98,12 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
     try {
       setUploading(true);
-      const uploadedUrl = await adminService.uploadImage(file, folder, adminKey);
+      const maxDim = folder === "avatars" ? 600 : 1400;
+      const optimizedFile = await optimizeImageToWebP(file, maxDim);
+      const uploadedUrl = await adminService.uploadImage(optimizedFile, folder, adminKey);
       onChange(uploadedUrl);
-      toast.success("Imagen subida correctamente.");
+      const finalKb = Math.max(1, Math.round(optimizedFile.size / 1024));
+      toast.success(`Imagen optimizada y subida (${finalKb} KB).`);
     } catch (err: any) {
       const detail = err?.response?.data?.detail || "Error al subir la imagen.";
       toast.error(detail);

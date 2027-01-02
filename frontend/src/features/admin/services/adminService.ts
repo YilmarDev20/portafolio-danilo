@@ -39,7 +39,7 @@ export const adminService = {
     return response.data;
   },
 
-  // Actualizar un proyecto existente
+  // Actualizar un proyecto existente (preserva cadenas vacías "" para poder borrar enlaces/campos)
   updateProject: async (
     id: number,
     data: Partial<ProjectFormData>,
@@ -48,10 +48,15 @@ export const adminService = {
     const payload = {
       ...data,
       gallery_urls: data.gallery_urls ? data.gallery_urls.filter((url) => url.trim() !== "") : undefined,
-      video_url: data.video_url?.trim() || undefined,
-      project_url: data.project_url?.trim() || undefined,
-      github_url: data.github_url?.trim() || undefined,
-      image_url: data.image_url?.trim() || undefined,
+      video_url: data.video_url !== undefined ? data.video_url.trim() : undefined,
+      project_url: data.project_url !== undefined ? data.project_url.trim() : undefined,
+      github_url: data.github_url !== undefined ? data.github_url.trim() : undefined,
+      image_url: data.image_url !== undefined ? data.image_url.trim() : undefined,
+      challenge: data.challenge !== undefined ? data.challenge.trim() : undefined,
+      solution: data.solution !== undefined ? data.solution.trim() : undefined,
+      results: data.results !== undefined ? data.results.trim() : undefined,
+      technical_summary: data.technical_summary !== undefined ? data.technical_summary.trim() : undefined,
+      client_or_context: data.client_or_context !== undefined ? data.client_or_context.trim() : undefined,
     };
     const response = await apiClient.put<Project>(
       `/portfolio/projects/${id}`,
