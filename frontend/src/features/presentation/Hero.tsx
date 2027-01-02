@@ -8,10 +8,11 @@ import { portfolioService } from "../portfolio/services/portfolioService";
 
 interface HeroProps {
   profile?: Profile;
+  isLoading?: boolean;
   onOpenCV?: () => void;
 }
 
-const Hero = ({ profile, onOpenCV }: HeroProps) => {
+const Hero = ({ profile, isLoading = false, onOpenCV }: HeroProps) => {
   const fullName = profile?.full_name || "Danilo Mendoza";
   const headline = profile?.headline || "Ingeniero de Sistemas en formación & Especialista TI";
   const bio = profile?.bio || "Especializado en infraestructura de redes (MikroTik, cableado estructurado), soporte técnico empresarial y desarrollo de software escalable. Residiendo en Pisco, Perú.";
@@ -42,6 +43,33 @@ const Hero = ({ profile, onOpenCV }: HeroProps) => {
     .slice(0, 2)
     .join("")
     .toUpperCase();
+
+  if (isLoading) {
+    return (
+      <section
+        id="home"
+        className="pt-24 sm:pt-32 pb-12 sm:pb-16 px-4 min-h-[85vh] sm:min-h-[90vh] flex flex-col items-center justify-center text-center relative overflow-hidden"
+      >
+        <div className="w-full max-w-3xl mx-auto flex flex-col items-center space-y-6 animate-pulse">
+          <div className="h-7 w-56 rounded-full bg-slate-800/80" />
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-800/80 border-2 border-slate-700/60" />
+          <div className="h-10 sm:h-12 w-3/4 max-w-md rounded-2xl bg-slate-800/80" />
+          <div className="h-5 w-2/3 max-w-sm rounded-xl bg-slate-800/70" />
+          <div className="space-y-2 w-full max-w-xl pt-2">
+            <div className="h-4 w-full rounded-lg bg-slate-900" />
+            <div className="h-4 w-5/6 mx-auto rounded-lg bg-slate-900" />
+          </div>
+          <div className="flex gap-3 pt-4">
+            <div className="h-11 w-40 rounded-2xl bg-sky-900/40 border border-sky-500/20" />
+            <div className="h-11 w-36 rounded-2xl bg-slate-800/80" />
+          </div>
+          <p className="text-[11px] font-mono text-slate-500 pt-2">
+            Conectando con el servidor del portafolio...
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="home" className="pt-24 sm:pt-32 pb-12 sm:pb-16 px-4 min-h-[85vh] sm:min-h-[90vh] flex flex-col items-center justify-center text-center relative overflow-hidden">

@@ -25,7 +25,7 @@ import { portfolioService } from "./features/portfolio/services/portfolioService
 import type { Project } from "./features/portfolio/types/portafolio-type";
 
 function App() {
-  const { profile } = useProfile();
+  const { profile, loading: loadingProfile } = useProfile();
   const [currentView, setCurrentView] = useState<"portfolio" | "admin" | "project-detail">(() => {
     if (window.location.hash === "#admin") return "admin";
     if (window.location.hash.startsWith("#project-")) return "project-detail";
@@ -160,6 +160,7 @@ function App() {
           <main>
             <Hero
               profile={profile}
+              isLoading={loadingProfile}
               onOpenCV={handleOpenCVModal}
             />
             <Skills />

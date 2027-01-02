@@ -77,9 +77,9 @@
     "created_at": "2026-12-31T19:51:46.924452+00:00",
     "sort_order": 0,
     "show_in_cv": false,
-    "challenge": null,
-    "results": null,
-    "technical_summary": null,
-    "client_or_context": null
+    "challenge": "Control manual de inventario y ventas entre dos sedes (Dos Palmas e Independencia), falta de trazabilidad Kardex por variantes de producto, demoras en el cierre de caja diario y ausencia de un catálogo web sincronizado con el stock real.",
+    "results": "Inventario multitienda sincronizado en tiempo real con Kardex automatizado, emisión ágil de etiquetas de código de barras, cierres de turno auditables y publicación directa del catálogo comercial en zarelymodayaccesorios.com.",
+    "technical_summary": "Arquitectura desacoplada con API REST en Java 21 y Spring Boot (Spring Data JPA, MapStruct), frontend responsivo en React 19 + TypeScript y Tailwind CSS, persistencia relacional en PostgreSQL y despliegue continuo contenerizado con Docker.",
+    "client_or_context": "Zarely Moda & Accesorios • Producción 2026"
   }
 ]
