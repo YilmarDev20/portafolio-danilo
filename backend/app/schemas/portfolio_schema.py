@@ -30,6 +30,9 @@ class ProjectSchema(BaseModel):
     video_url: Optional[str] = None
     project_url: Optional[str] = None
     github_url: Optional[str] = None
+    demo_links: List[dict] = []
+    github_links: List[dict] = []
+    video_links: List[dict] = []
     show_in_cv: bool = False
     challenge: Optional[str] = None
     solution: Optional[str] = None
@@ -51,6 +54,9 @@ class ProjectUpdateSchema(BaseModel):
     video_url: Optional[str] = None
     project_url: Optional[str] = None
     github_url: Optional[str] = None
+    demo_links: Optional[List[dict]] = None
+    github_links: Optional[List[dict]] = None
+    video_links: Optional[List[dict]] = None
     show_in_cv: Optional[bool] = None
     challenge: Optional[str] = None
     solution: Optional[str] = None

@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS public.projects (
     video_url TEXT,
     project_url TEXT,
     github_url TEXT,
+    demo_links JSONB DEFAULT '[]'::jsonb,
+    github_links JSONB DEFAULT '[]'::jsonb,
+    video_links JSONB DEFAULT '[]'::jsonb,
     show_in_cv BOOLEAN DEFAULT false,
     challenge TEXT,
     solution TEXT,
@@ -27,6 +30,9 @@ CREATE TABLE IF NOT EXISTS public.projects (
 );
 
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS show_in_cv BOOLEAN DEFAULT false;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS demo_links JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS github_links JSONB DEFAULT '[]'::jsonb;
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS video_links JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS challenge TEXT;
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS solution TEXT;
 ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS results TEXT;

@@ -21,6 +21,28 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
   onBack,
 }) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
+
+  const demoLinks =
+    project.demo_links && project.demo_links.length > 0
+      ? project.demo_links.filter((l) => l.url?.trim())
+      : project.project_url?.trim()
+        ? [{ label: "Visitar Demo en Vivo", url: project.project_url }]
+        : [];
+
+  const githubLinks =
+    project.github_links && project.github_links.length > 0
+      ? project.github_links.filter((l) => l.url?.trim())
+      : project.github_url?.trim()
+        ? [{ label: "Ver Repositorio en GitHub", url: project.github_url }]
+        : [];
+
+  const videoLinks =
+    project.video_links && project.video_links.length > 0
+      ? project.video_links.filter((l) => l.url?.trim())
+      : project.video_url?.trim()
+        ? [{ label: "Video Demo", url: project.video_url }]
+        : [];
 
   // Sanitizar galería
   const allImages = [
@@ -114,29 +136,33 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
             {project.description}
           </p>
 
-          {/* Botones de acción directos */}
-          <div className="flex flex-wrap items-center gap-4 pt-4">
-            {project.project_url && (
+          {/* Botones de acción directos (Múltiples Demos y Repositorios con nombre personalizado) */}
+          <div className="flex flex-wrap items-center gap-3 pt-4">
+            {demoLinks.map((demo, idx) => (
               <a
-                href={project.project_url}
+                key={`demo-${idx}`}
+                href={demo.url}
                 target="_blank"
                 rel="noreferrer"
-                className="bg-sky-600 hover:bg-sky-500 text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-sky-900/30 transition-all"
+                className="bg-sky-600 hover:bg-sky-500 text-white px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-sky-900/30 transition-all"
               >
-                Visitar Demo en Vivo <ExternalLink size={16} />
+                {demo.label || (demoLinks.length > 1 ? `Demo en Vivo ${idx + 1}` : "Visitar Demo en Vivo")}{" "}
+                <ExternalLink size={16} />
               </a>
-            )}
+            ))}
 
-            {project.github_url && (
+            {githubLinks.map((repo, idx) => (
               <a
-                href={project.github_url}
+                key={`repo-${idx}`}
+                href={repo.url}
                 target="_blank"
                 rel="noreferrer"
                 className="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 transition-all"
               >
-                <Github size={18} /> Ver Repositorio en GitHub
+                <Github size={18} />{" "}
+                {repo.label || (githubLinks.length > 1 ? `Repositorio ${idx + 1}` : "Ver Repositorio en GitHub")}
               </a>
-            )}
+            ))}
 
             <a
               href={whatsappUrl}
@@ -149,18 +175,40 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
           </div>
         </div>
 
-        {/* Gran Visor Multimedia */}
+        {/* Gran Visor Multimedia (Videos + Galería) */}
         <div className="space-y-4">
-          {project.video_url ? (
-            <div className="rounded-3xl overflow-hidden border border-slate-800 bg-black aspect-video w-full shadow-2xl">
-              <iframe
-                src={getEmbedUrl(project.video_url)}
-                className="w-full h-full border-0"
-                allowFullScreen
-                title={project.title}
-              />
+          {videoLinks.length > 0 && (
+            <div className="space-y-3">
+              {videoLinks.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {videoLinks.map((vid, idx) => (
+                    <button
+                      key={`vid-tab-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedVideoIndex(idx)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        selectedVideoIndex === idx
+                          ? "bg-sky-600 text-white shadow-md shadow-sky-900/30"
+                          : "bg-slate-900 text-slate-400 hover:text-white border border-slate-800"
+                      }`}
+                    >
+                      {vid.label || `Video Demo ${idx + 1}`}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="rounded-3xl overflow-hidden border border-slate-800 bg-black aspect-video w-full shadow-2xl">
+                <iframe
+                  src={getEmbedUrl(videoLinks[selectedVideoIndex]?.url || videoLinks[0].url)}
+                  className="w-full h-full border-0"
+                  allowFullScreen
+                  title={videoLinks[selectedVideoIndex]?.label || project.title}
+                />
+              </div>
             </div>
-          ) : (
+          )}
+
+          {videoLinks.length === 0 && (
             <div className="relative rounded-3xl overflow-hidden border border-slate-800 bg-slate-900 group aspect-video max-h-[600px] w-full shadow-2xl flex items-center justify-center">
               <img
                 src={images[selectedImageIndex]}

@@ -6,6 +6,11 @@ export interface Service {
   icon_name: string;
 }
 
+export interface ProjectLinkItem {
+  label: string;
+  url: string;
+}
+
 // Estructura de tus proyectos realizados
 export interface Project {
   id: number;
@@ -18,6 +23,9 @@ export interface Project {
   video_url?: string;      // Añadido para demos de video
   project_url?: string;
   github_url?: string;     // Enlace al repositorio GitHub
+  demo_links?: ProjectLinkItem[];
+  github_links?: ProjectLinkItem[];
+  video_links?: ProjectLinkItem[];
   show_in_cv?: boolean;    // Opcional: incluir en el CV ATS
   challenge?: string;
   solution?: string;

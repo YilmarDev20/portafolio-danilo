@@ -1,10 +1,16 @@
 import apiClient from "../../../api/apiClient";
 import type {
   Project,
+  ProjectLinkItem,
   Certificate,
   Service,
   ContactMessage,
 } from "../../portfolio/types/portafolio-type";
+
+const sanitizeLinks = (links?: ProjectLinkItem[]): ProjectLinkItem[] =>
+  (links || [])
+    .map((item) => ({ label: (item.label || "").trim(), url: (item.url || "").trim() }))
+    .filter((item) => item.url !== "");
 import type { ProjectFormData } from "../types/admin.types";
 
 export const adminService = {
@@ -23,12 +29,18 @@ export const adminService = {
 
   // Crear un nuevo proyecto
   createProject: async (data: ProjectFormData, adminKey: string): Promise<Project> => {
+    const demoLinks = sanitizeLinks(data.demo_links);
+    const githubLinks = sanitizeLinks(data.github_links);
+    const videoLinks = sanitizeLinks(data.video_links);
     const payload = {
       ...data,
       gallery_urls: data.gallery_urls.filter((url) => url.trim() !== ""),
-      video_url: data.video_url.trim() || undefined,
-      project_url: data.project_url.trim() || undefined,
-      github_url: data.github_url.trim() || undefined,
+      demo_links: demoLinks,
+      github_links: githubLinks,
+      video_links: videoLinks,
+      video_url: videoLinks[0]?.url || data.video_url.trim() || undefined,
+      project_url: demoLinks[0]?.url || data.project_url.trim() || undefined,
+      github_url: githubLinks[0]?.url || data.github_url.trim() || undefined,
       image_url: data.image_url.trim() || undefined,
     };
     const response = await apiClient.post<Project>(
@@ -45,12 +57,33 @@ export const adminService = {
     data: Partial<ProjectFormData>,
     adminKey: string
   ): Promise<Project> => {
+    const demoLinks = data.demo_links !== undefined ? sanitizeLinks(data.demo_links) : undefined;
+    const githubLinks = data.github_links !== undefined ? sanitizeLinks(data.github_links) : undefined;
+    const videoLinks = data.video_links !== undefined ? sanitizeLinks(data.video_links) : undefined;
     const payload = {
       ...data,
       gallery_urls: data.gallery_urls ? data.gallery_urls.filter((url) => url.trim() !== "") : undefined,
-      video_url: data.video_url !== undefined ? data.video_url.trim() : undefined,
-      project_url: data.project_url !== undefined ? data.project_url.trim() : undefined,
-      github_url: data.github_url !== undefined ? data.github_url.trim() : undefined,
+      demo_links: demoLinks,
+      github_links: githubLinks,
+      video_links: videoLinks,
+      video_url:
+        videoLinks !== undefined
+          ? videoLinks[0]?.url || ""
+          : data.video_url !== undefined
+            ? data.video_url.trim()
+            : undefined,
+      project_url:
+        demoLinks !== undefined
+          ? demoLinks[0]?.url || ""
+          : data.project_url !== undefined
+            ? data.project_url.trim()
+            : undefined,
+      github_url:
+        githubLinks !== undefined
+          ? githubLinks[0]?.url || ""
+          : data.github_url !== undefined
+            ? data.github_url.trim()
+            : undefined,
       image_url: data.image_url !== undefined ? data.image_url.trim() : undefined,
       challenge: data.challenge !== undefined ? data.challenge.trim() : undefined,
       solution: data.solution !== undefined ? data.solution.trim() : undefined,

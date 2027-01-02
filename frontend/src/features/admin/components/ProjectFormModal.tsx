@@ -3,7 +3,7 @@ import {
   X, Plus, Trash2, Image, Video, Github, ExternalLink,
   Layers, Tag, FileText, CheckCircle2, Eye, Sparkles, ArrowLeft
 } from "lucide-react";
-import type { Project } from "../../portfolio/types/portafolio-type";
+import type { Project, ProjectLinkItem } from "../../portfolio/types/portafolio-type";
 import type { ProjectFormData } from "../types/admin.types";
 import { ImageUploader } from "./ImageUploader";
 
@@ -35,6 +35,9 @@ const INITIAL_FORM: ProjectFormData = {
   video_url: "",
   project_url: "",
   github_url: "",
+  demo_links: [],
+  github_links: [],
+  video_links: [],
   show_in_cv: false,
   challenge: "",
   solution: "",
@@ -70,6 +73,24 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
         video_url: editingProject.video_url || "",
         project_url: editingProject.project_url || "",
         github_url: editingProject.github_url || "",
+        demo_links:
+          editingProject.demo_links && editingProject.demo_links.length > 0
+            ? editingProject.demo_links
+            : editingProject.project_url
+              ? [{ label: "", url: editingProject.project_url }]
+              : [],
+        github_links:
+          editingProject.github_links && editingProject.github_links.length > 0
+            ? editingProject.github_links
+            : editingProject.github_url
+              ? [{ label: "", url: editingProject.github_url }]
+              : [],
+        video_links:
+          editingProject.video_links && editingProject.video_links.length > 0
+            ? editingProject.video_links
+            : editingProject.video_url
+              ? [{ label: "", url: editingProject.video_url }]
+              : [],
         show_in_cv: editingProject.show_in_cv ?? false,
         challenge: editingProject.challenge || "",
         solution: editingProject.solution || "",
@@ -443,46 +464,110 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
             </div>
           </div>
 
-          {/* Video y Enlaces */}
-          <div className="grid md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                <Video size={14} className="text-sky-400" /> Video Demo (YouTube/Loom)
-              </label>
-              <input
-                type="text"
-                placeholder="https://youtube.com/watch?v=..."
-                value={formData.video_url}
-                onChange={(e) => setFormData({ ...formData, video_url: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
-              />
-            </div>
+          {/* Múltiples Videos, Repositorios GitHub y Demos en Vivo (con nombre de botón opcional) */}
+          <div className="space-y-4">
+            {(
+              [
+                {
+                  key: "demo_links" as const,
+                  title: "Demos en Vivo / Enlaces Web",
+                  icon: <ExternalLink size={14} className="text-sky-400" />,
+                  addLabel: "Añadir Demo",
+                  labelPh: "Nombre del botón (Ej. Tienda Web / Sistema POS)",
+                  urlPh: "https://mi-proyecto.com",
+                },
+                {
+                  key: "github_links" as const,
+                  title: "Repositorios GitHub",
+                  icon: <Github size={14} className="text-sky-400" />,
+                  addLabel: "Añadir Repo",
+                  labelPh: "Nombre del botón (Ej. Repo Backend / Frontend)",
+                  urlPh: "https://github.com/usuario/repo",
+                },
+                {
+                  key: "video_links" as const,
+                  title: "Videos Demo (YouTube / Loom)",
+                  icon: <Video size={14} className="text-sky-400" />,
+                  addLabel: "Añadir Video",
+                  labelPh: "Título del video (Ej. Demo Instalación / Flujo POS)",
+                  urlPh: "https://youtube.com/watch?v=...",
+                },
+              ] as const
+            ).map((group) => {
+              const list: ProjectLinkItem[] = formData[group.key] || [];
+              return (
+                <div
+                  key={group.key}
+                  className="p-4 rounded-2xl bg-slate-950/50 border border-slate-800/80 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                      {group.icon} {group.title}
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          [group.key]: [...(prev[group.key] || []), { label: "", url: "" }],
+                        }))
+                      }
+                      className="text-xs text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus size={14} /> {group.addLabel}
+                    </button>
+                  </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                <Github size={14} className="text-sky-400" /> Repositorio GitHub
-              </label>
-              <input
-                type="url"
-                placeholder="https://github.com/..."
-                value={formData.github_url}
-                onChange={(e) => setFormData({ ...formData, github_url: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                <ExternalLink size={14} className="text-sky-400" /> Demo en Vivo / Enlace
-              </label>
-              <input
-                type="url"
-                placeholder="https://mi-proyecto.com"
-                value={formData.project_url}
-                onChange={(e) => setFormData({ ...formData, project_url: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
-              />
-            </div>
+                  {list.length === 0 ? (
+                    <p className="text-[11px] text-slate-500 italic">
+                      Sin enlaces agregados. Haz clic en "{group.addLabel}" si deseas incluir uno o más.
+                    </p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {list.map((item, idx) => (
+                        <div key={idx} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                          <input
+                            type="text"
+                            placeholder={group.labelPh}
+                            value={item.label}
+                            onChange={(e) => {
+                              const next = [...list];
+                              next[idx] = { ...next[idx], label: e.target.value };
+                              setFormData({ ...formData, [group.key]: next });
+                            }}
+                            className="sm:w-64 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-slate-600 focus:border-sky-500 outline-none"
+                          />
+                          <input
+                            type="url"
+                            placeholder={group.urlPh}
+                            value={item.url}
+                            onChange={(e) => {
+                              const next = [...list];
+                              next[idx] = { ...next[idx], url: e.target.value };
+                              setFormData({ ...formData, [group.key]: next });
+                            }}
+                            className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-slate-600 focus:border-sky-500 outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormData({
+                                ...formData,
+                                [group.key]: list.filter((_, i) => i !== idx),
+                              })
+                            }
+                            title="Eliminar enlace"
+                            className="p-2 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors self-end sm:self-center cursor-pointer"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           {/* Opción para mostrar en el CV ATS */}

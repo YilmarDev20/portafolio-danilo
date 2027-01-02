@@ -1,3 +1,5 @@
+import type { ProjectLinkItem } from "../../portfolio/types/portafolio-type";
+
 export interface ProjectFormData {
   title: string;
   description: string;
@@ -8,6 +10,9 @@ export interface ProjectFormData {
   video_url: string;
   project_url: string;
   github_url: string;
+  demo_links?: ProjectLinkItem[];
+  github_links?: ProjectLinkItem[];
+  video_links?: ProjectLinkItem[];
   show_in_cv?: boolean;
   challenge?: string;
   solution?: string;
