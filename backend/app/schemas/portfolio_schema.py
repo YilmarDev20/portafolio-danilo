@@ -32,6 +32,7 @@ class ProjectSchema(BaseModel):
     github_url: Optional[str] = None
     show_in_cv: bool = False
     challenge: Optional[str] = None
+    solution: Optional[str] = None
     results: Optional[str] = None
     technical_summary: Optional[str] = None
     client_or_context: Optional[str] = None
@@ -52,6 +53,7 @@ class ProjectUpdateSchema(BaseModel):
     github_url: Optional[str] = None
     show_in_cv: Optional[bool] = None
     challenge: Optional[str] = None
+    solution: Optional[str] = None
     results: Optional[str] = None
     technical_summary: Optional[str] = None
     client_or_context: Optional[str] = None

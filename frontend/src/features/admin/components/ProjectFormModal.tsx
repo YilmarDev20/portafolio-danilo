@@ -37,6 +37,7 @@ const INITIAL_FORM: ProjectFormData = {
   github_url: "",
   show_in_cv: false,
   challenge: "",
+  solution: "",
   results: "",
   technical_summary: "",
   client_or_context: "",
@@ -71,6 +72,7 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
         github_url: editingProject.github_url || "",
         show_in_cv: editingProject.show_in_cv ?? false,
         challenge: editingProject.challenge || "",
+        solution: editingProject.solution || "",
         results: editingProject.results || "",
         technical_summary: editingProject.technical_summary || "",
         client_or_context: editingProject.client_or_context || "",
@@ -243,19 +245,98 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
             </div>
           </div>
 
-          {/* Descripción */}
+          {/* 1. Introducción / Resumen General (Portada) */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-              <FileText size={14} className="text-sky-400" /> 2. Solución e Implementación / Descripción Detallada *
+              <FileText size={14} className="text-sky-400" /> 1. Introducción / Resumen General (Debajo del Título) *
             </label>
             <textarea
               required
               rows={3}
-              placeholder="Explica el problema que resolviste, la infraestructura o arquitectura implementada y los resultados obtenidos..."
+              placeholder="Resumen breve que aparece en la tarjeta del portafolio y debajo del título principal del proyecto..."
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-none text-sm leading-relaxed"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-y text-sm leading-relaxed"
             />
+          </div>
+
+          {/* 2 al 5: Detalles del Caso de Estudio en orden exacto de visualización */}
+          <div className="p-5 rounded-2xl bg-slate-950/50 border border-slate-800/80 space-y-5">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-400">
+                Párrafos del Caso de Estudio (En el mismo orden que los ve el visitante)
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Todos estos bloques son opcionales: si dejas alguno en blanco, no se mostrará en la vista pública.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                Cliente / Contexto / Año (Etiqueta superior - Opcional)
+              </label>
+              <input
+                type="text"
+                placeholder="Ej. Zarely Moda & Accesorios • Producción 2026"
+                value={formData.client_or_context || ""}
+                onChange={(e) => setFormData({ ...formData, client_or_context: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
+              />
+            </div>
+
+            <div className="grid lg:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  2. El Desafío / Situación (Opcional)
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Ej. Control manual de inventario y demoras en el cierre de caja entre sucursales..."
+                  value={formData.challenge || ""}
+                  onChange={(e) => setFormData({ ...formData, challenge: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-y text-xs leading-relaxed"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  3. Solución e Implementación (Opcional)
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Ej. Arquitectura desacoplada en 3 capas con backend transaccional, POS y storefront..."
+                  value={formData.solution || ""}
+                  onChange={(e) => setFormData({ ...formData, solution: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-y text-xs leading-relaxed"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  4. Impacto & Resultados (Opcional)
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Ej. Inventario sincronizado en tiempo real y reducción del 40% en tiempos de atención..."
+                  value={formData.results || ""}
+                  onChange={(e) => setFormData({ ...formData, results: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-y text-xs leading-relaxed"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                5. Resumen de Entrega Técnica / Arquitectura (Opcional)
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Ej. API REST documentada, base de datos PostgreSQL y despliegue en contenedores Docker..."
+                value={formData.technical_summary || ""}
+                onChange={(e) => setFormData({ ...formData, technical_summary: e.target.value })}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-y text-xs leading-relaxed"
+              />
+            </div>
           </div>
 
           {/* Stack Tecnológico (Chips dinámicos) */}
@@ -400,72 +481,6 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
                 value={formData.project_url}
                 onChange={(e) => setFormData({ ...formData, project_url: e.target.value })}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
-              />
-            </div>
-          </div>
-
-          {/* Detalles Opcionales del Caso de Estudio (sin textos quemados) */}
-          <div className="p-4 rounded-2xl bg-slate-950/50 border border-slate-800/80 space-y-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                Detalles Adicionales del Caso de Estudio (Opcionales)
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Si los dejas vacíos, no aparecerán en la vista del proyecto. Completa solo los que quieras exhibir.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                Cliente / Contexto / Año (Opcional)
-              </label>
-              <input
-                type="text"
-                placeholder="Ej. Empresa Comercial XYZ • Producción 2026"
-                value={formData.client_or_context || ""}
-                onChange={(e) => setFormData({ ...formData, client_or_context: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all text-sm"
-              />
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  1. El Desafío / Situación (Opcional)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Ej. Control manual de inventario y demoras en el cierre de caja entre sucursales..."
-                  value={formData.challenge || ""}
-                  onChange={(e) => setFormData({ ...formData, challenge: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-none text-xs leading-relaxed"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  3. Impacto & Resultados (Opcional)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Ej. Inventario sincronizado en tiempo real y reducción del 40% en tiempos de atención..."
-                  value={formData.results || ""}
-                  onChange={(e) => setFormData({ ...formData, results: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-none text-xs leading-relaxed"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                Resumen de Entrega Técnica / Arquitectura (Opcional)
-              </label>
-              <textarea
-                rows={2}
-                placeholder="Ej. Backend modular con API REST, base de datos PostgreSQL y despliegue en contenedores Docker..."
-                value={formData.technical_summary || ""}
-                onChange={(e) => setFormData({ ...formData, technical_summary: e.target.value })}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white placeholder:text-slate-600 focus:border-sky-500 outline-none transition-all resize-none text-xs leading-relaxed"
               />
             </div>
           </div>

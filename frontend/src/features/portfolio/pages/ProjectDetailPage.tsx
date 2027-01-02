@@ -210,14 +210,18 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
           )}
         </div>
 
-        {/* Detalles del Proyecto (100% dinámicos, solo se muestran los campos completados) */}
+        {/* Detalles del Proyecto (100% dinámicos, solo se muestran los bloques completados sin repetir) */}
         {(() => {
           const hasChallenge = Boolean(project.challenge && project.challenge.trim());
+          const hasSolution = Boolean(project.solution && project.solution.trim());
           const hasResults = Boolean(project.results && project.results.trim());
+          const activeCount = [hasChallenge, hasSolution, hasResults].filter(Boolean).length;
+          if (activeCount === 0) return null;
+
           const colClass =
-            hasChallenge && hasResults
+            activeCount === 3
               ? "md:grid-cols-3"
-              : hasChallenge || hasResults
+              : activeCount === 2
                 ? "md:grid-cols-2"
                 : "grid-cols-1";
 
@@ -235,17 +239,17 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                 </div>
               )}
 
-              <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
-                <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl w-fit border border-emerald-500/20">
-                  <Cpu size={20} />
+              {hasSolution && (
+                <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">
+                  <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl w-fit border border-emerald-500/20">
+                    <Cpu size={20} />
+                  </div>
+                  <h3 className="text-base font-bold text-white">2. Solución e Implementación</h3>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {project.solution}
+                  </p>
                 </div>
-                <h3 className="text-base font-bold text-white">
-                  {hasChallenge || hasResults ? "2. Solución e Implementación" : "Descripción & Solución Implementada"}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                  {project.description}
-                </p>
-              </div>
+              )}
 
               {hasResults && (
                 <div className="bg-slate-900/40 border border-slate-800/80 p-6 rounded-3xl space-y-3">

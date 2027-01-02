@@ -388,7 +388,7 @@ class PortfolioService:
     @staticmethod
     def create_project(project_data: ProjectSchema) -> dict:
         data = project_data.model_dump(exclude_none=True)
-        extra_keys = {"show_in_cv", "challenge", "results", "technical_summary", "client_or_context"}
+        extra_keys = {"show_in_cv", "challenge", "solution", "results", "technical_summary", "client_or_context"}
         try:
             response = supabase.table("projects").insert(data).execute()
             if response.data:
@@ -411,7 +411,7 @@ class PortfolioService:
     @staticmethod
     def update_project(project_id: int, project_data) -> dict:
         data = project_data.model_dump(exclude_none=True)
-        extra_keys = {"show_in_cv", "challenge", "results", "technical_summary", "client_or_context"}
+        extra_keys = {"show_in_cv", "challenge", "solution", "results", "technical_summary", "client_or_context"}
         try:
             response = supabase.table("projects").update(data).eq("id", project_id).execute()
             if response.data:

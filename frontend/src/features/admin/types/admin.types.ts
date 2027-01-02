@@ -10,6 +10,7 @@ export interface ProjectFormData {
   github_url: string;
   show_in_cv?: boolean;
   challenge?: string;
+  solution?: string;
   results?: string;
   technical_summary?: string;
   client_or_context?: string;
