@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   X, Plus, Trash2, Image, Video, Github, ExternalLink,
-  Layers, Tag, FileText, CheckCircle2, Eye, Sparkles
+  Layers, Tag, FileText, CheckCircle2, Eye, Sparkles, ArrowLeft
 } from "lucide-react";
 import type { Project } from "../../portfolio/types/portafolio-type";
 import type { ProjectFormData } from "../types/admin.types";
@@ -12,6 +12,7 @@ interface ProjectFormModalProps {
   editingProject?: Project | null;
   isSubmitting: boolean;
   adminKey?: string;
+  inline?: boolean;
   onSave: (data: ProjectFormData, id?: number) => Promise<boolean>;
   onClose: () => void;
 }
@@ -46,6 +47,7 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   editingProject,
   isSubmitting,
   adminKey = "",
+  inline = false,
   onSave,
   onClose,
 }) => {
@@ -134,15 +136,33 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-8">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={onClose} />
+    <div
+      className={
+        inline
+          ? "w-full animate-in fade-in duration-200"
+          : "fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-8"
+      }
+    >
+      {/* Backdrop (solo en modo modal) */}
+      {!inline && (
+        <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={onClose} />
+      )}
 
-      {/* Modal Card */}
-      <div className="relative bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden animate-in zoom-in-95 duration-200">
+      {/* Contenedor Principal */}
+      <div
+        className={
+          inline
+            ? "bg-slate-900/40 border border-slate-800 w-full rounded-3xl shadow-xl flex flex-col overflow-hidden"
+            : "relative bg-slate-900 border border-slate-800 w-full max-w-4xl max-h-[92vh] rounded-3xl shadow-2xl flex flex-col z-10 overflow-hidden animate-in zoom-in-95 duration-200"
+        }
+      >
         
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/80 backdrop-blur-sm sticky top-0 z-20">
+        <div
+          className={`px-6 py-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 ${
+            inline ? "bg-slate-900/60" : "bg-slate-900/80 backdrop-blur-sm sticky top-0 z-20"
+          }`}
+        >
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
               <Sparkles size={22} />
@@ -159,16 +179,30 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
-          >
-            <X size={20} />
-          </button>
+          {inline ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <ArrowLeft size={15} /> Volver a Proyectos
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+            >
+              <X size={20} />
+            </button>
+          )}
         </div>
 
-        {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto p-6 space-y-6 flex-1 text-slate-200">
+        {/* Form Body */}
+        <form
+          onSubmit={handleSubmit}
+          className={`p-6 space-y-6 flex-1 text-slate-200 ${inline ? "" : "overflow-y-auto"}`}
+        >
           
           {/* Título y Categoría */}
           <div className="grid md:grid-cols-2 gap-5">
@@ -212,7 +246,7 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
           {/* Descripción */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-              <FileText size={14} className="text-sky-400" /> Descripción Detallada *
+              <FileText size={14} className="text-sky-400" /> 2. Solución e Implementación / Descripción Detallada *
             </label>
             <textarea
               required
@@ -457,8 +491,12 @@ export const ProjectFormModal: React.FC<ProjectFormModalProps> = ({
             </label>
           </div>
 
-          {/* Footer del Modal */}
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-3 sticky bottom-0 bg-slate-900/90 py-2">
+          {/* Footer del Formulario */}
+          <div
+            className={`pt-4 border-t border-slate-800 flex items-center justify-end gap-3 ${
+              inline ? "" : "sticky bottom-0 bg-slate-900/90 py-2"
+            }`}
+          >
             <button
               type="button"
               onClick={onClose}

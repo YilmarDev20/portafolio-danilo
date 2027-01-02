@@ -95,22 +95,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCVPreviewOpen, setIsCVPreviewOpen] = useState(false);
 
-  // Abrir modal de creación
+  // Abrir vista dedicada de creación
   const handleOpenCreate = () => {
     if (!isAuthenticated) {
       setIsLoginModalOpen(true);
       return;
     }
+    setActiveSection("projects");
     setEditingProject(null);
     setIsFormModalOpen(true);
   };
 
-  // Abrir modal de edición
+  // Abrir vista dedicada de edición
   const handleOpenEdit = (project: Project) => {
     if (!isAuthenticated) {
       setIsLoginModalOpen(true);
       return;
     }
+    setActiveSection("projects");
     setEditingProject(project);
     setIsFormModalOpen(true);
   };
@@ -141,7 +143,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
       {/* 1. Barra Lateral (Sidebar) */}
       <AdminSidebar
         activeSection={activeSection}
-        onSelectSection={(section) => setActiveSection(section)}
+        onSelectSection={(section) => {
+          setIsFormModalOpen(false);
+          setActiveSection(section);
+        }}
         onBackToPortfolio={onBackToPortfolio}
         onNewProject={handleOpenCreate}
         isOpenMobile={isMobileSidebarOpen}
@@ -217,8 +222,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
             <AnalyticsManager adminKey={adminKey} />
           )}
 
-          {/* SECCIÓN 1: PROYECTOS */}
-          {activeSection === "projects" && (
+          {/* SECCIÓN 1: PROYECTOS (Lista o Pestaña Dedicada de Crear/Editar) */}
+          {activeSection === "projects" && isFormModalOpen && (
+            <ProjectFormModal
+              inline
+              isOpen={isFormModalOpen}
+              editingProject={editingProject}
+              isSubmitting={submitting}
+              adminKey={adminKey}
+              onClose={() => setIsFormModalOpen(false)}
+              onSave={handleSaveProject}
+            />
+          )}
+
+          {activeSection === "projects" && !isFormModalOpen && (
             <div className="space-y-8">
               {/* KPI Cards */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -541,16 +558,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToPortfoli
           )}
         </main>
       </div>
-
-      {/* Modal Formulario de Proyecto (Crear/Editar) */}
-      <ProjectFormModal
-        isOpen={isFormModalOpen}
-        editingProject={editingProject}
-        isSubmitting={submitting}
-        adminKey={adminKey}
-        onClose={() => setIsFormModalOpen(false)}
-        onSave={handleSaveProject}
-      />
 
       {/* Modal de Confirmación de Borrado */}
       <DeleteConfirmModal
